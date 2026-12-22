@@ -70,3 +70,17 @@ Each point along a trajectory starts as 65 spike counts from the preceding 100 m
 **Right** · Ten axes retain much of the directional signal even though the two plotted axes capture only 12.2% of overall activity. A path represents a population state, not the physical path of the hand. The small example groups illustrate trajectories only.
 
 At ten axes the score gap to all 65 is 3.5 percentage points for reaches (95% interval −5.6 to 12.3) and 3.6 for bumps (−1.0 to 8.4). Intervals pair 2,000 whole-trial bootstrap draws within each validation condition, holding training fixed. Ten is an illustrative comparison among eight ranks. These exploratory results reuse the same 52 reaches and 40 bumps as earlier lessons. They establish neither equivalence nor a minimum feedback bandwidth. A shared basis with separate readouts leaves cross-condition transfer open.
+
+## Lesson 4 · Can a reach decoder handle a push?
+
+![Same-condition and transferred direction readouts](outputs/transfer.png)
+
+Run `MPLBACKEND=Agg MPLCONFIGDIR=work/mpl work/env/bin/python experiments/transfer.py` after verification. [Angle summary](outputs/transfer_summary.csv) · [Time course](outputs/transfer.csv) · [Individual task predictions](outputs/transfer_trials.csv).
+
+At +160 ms, a model trained on voluntary reaches missed the direction of measured hand displacement on bump trials by 106.3° on average. A single model trained on both conditions without a condition input missed by 21.4°. A bump specialist missed by 11.4°. The pooled model uses more examples and sees both regimes. This is a useful design comparison, not an isolated effect of diversity.
+
+**Protocol.** At each time fit independent ridge readouts using 65 spike counts in the preceding 100 ms. Standardization, intercept and weights use only the selected training trials (141 reaches, 131 bumps or both). Penalty 0.1 under mean squared loss. No PCA or condition input. Test on the same 52 reaches or 40 bumps. Each model predicts a unit vector target using unconstrained Cartesian outputs. The plot uses reach target and imposed bump angles. Zero vector loss is one, unlike Lesson 3's training mean baseline. Negative gain means higher loss than always predicting zero. The summary also refits using actual hand displacement from onset through +150 ms for a common physical outcome. Angular error ignores vector length. Intervals resample validation trials 5,000 times with models fixed. Gap intervals pair the same trials.
+
+**Motion check.** Greedily pair validation trials without replacement by smallest mean squared path difference (10 ms samples, onset through +150 ms, relative to starting position). Require identical task direction, headings within 20° and displacement ratio at most 1.5. These exploratory criteria yield 22 pairs covering seven directions. The reach-only error on matched bump displacement remains 105.4°. Matching uses behavior for evaluation only. Speed profiles, muscle activity, timing and other factors can still differ.
+
+**Interpretation.** A fixed readout trained on one condition transfers poorly here. This does not establish separate neural codes or rule out a shared representation. The analysis reuses one session's validation split, and movement alignment is retrospective. The time course cannot establish online detection latency.

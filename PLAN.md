@@ -29,3 +29,7 @@ Complete labeled file SHA-256 verified and Stage 01 report reproduced. Added dir
 ## Stage 02b · Population geometry
 
 Standalone PCA experiment complete. Compare shared vs condition-specific direction readouts next by training on reaches and testing on bumps, then reversing the split. Include matched motion controls before interpreting transfer. Keep research figures independent of product design.
+
+## Stage 02c · Transfer
+
+Single-condition readouts failed to generalize cleanly. Use the pooled direction readout as a reference for the replay. Next compare pooled and condition-aware estimates on identical recorded trials. Test whether past spikes support disturbance detection without privileged onset or condition labels before using a learned switch. Reserve independent evaluation for confirmatory claims.
