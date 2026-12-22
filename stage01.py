@@ -35,7 +35,7 @@ def read(name):
 Y=np.concatenate([read('hand_pos')*1000,read('hand_vel')*1000,read('force')],axis=2)
 assert np.isfinite(Y).all() and (Y.std(1)>0).all()
 print('active units',sum(X[tr,:,:65].sum((0,1))>0),'train/val',tr.sum(),va.sum())
-def ridge(train):
+def ridge(train, explain=False):
  x=X[train].reshape(-1,X.shape[-1])
  y=Y[train].reshape(-1,6)
  mu=x.mean(0)
@@ -43,8 +43,11 @@ def ridge(train):
  sd[sd==0]=1
  z=(x-mu)/sd
  w=np.linalg.solve(z.T@z+len(x)*.1*np.eye(z.shape[1]),z.T@(y-y.mean(0)))
- return (X-mu)/sd@w+y.mean(0)
-P=ridge(tr)
+ pred=(X-mu)/sd@w+y.mean(0)
+ if explain:
+  return pred, (mu,sd,w,y.mean(0))
+ return pred
+P,decoder=ridge(tr,explain=True)
 avg=Y[tr].mean((0,1))
 clock=Y[tr].mean(0)
 rng=np.random.default_rng(42)

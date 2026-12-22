@@ -36,3 +36,13 @@ The Han file has 826 trial rows. Exclude 462 with split none. All 364 train/val 
 There are 1,017,465 spike timestamps and four observation intervals per unit. All analysis windows and histories must lie inside trial and observation boundaries. Behavior starts at zero with 2,223,449 samples per series at 1 kHz. Position and velocity each have two channels and conversion 0.01 to SI. Force has three forces and three moments, of which only Fx and Fy enter here. Joint angles and velocities have seven channels each, muscle lengths and velocities 39 each. No separate hand acceleration series appeared in the behavior group. Only the used variables were checked for sample quality. Test asset f907b288-a9b4-4c6e-9d66-6812f306e253 has 98 trials, 49 units and no behavior group under processing.
 
 Confidence intervals resample whole validation trials in pairs across models, 2,000 draws, conditional on this fitted model and session. Positive clock-minus-ridge error differences favor neural decoding. These intervals do not cover changes across sessions or retraining.
+
+## Lesson 1 · From spikes to force
+
+In the local replay, press **Trial 800 · movement onset** and reveal measurements. The handle was bumped 15 ms earlier. The recorded Y force is 1.099 N. The model estimates 0.378 N. Advance four frames (80 ms) and compare again. Which changed more, the measurement or the prediction?
+
+Click a raster row to inspect one recorded unit. For each of three windows, ridge regression subtracts the training mean count, divides by the training standard deviation and multiplies by a learned weight. The training target mean plus all 195 terms gives one predicted coordinate. Even zero spikes can contribute when a unit usually fires in that window.
+
+At onset, unit 2601 adds about 0.093 N across its three windows. Replacing its counts with their training means gives 0.285 N. This measures sensitivity of a fixed readout. Other units may carry similar information, and the experiment cannot establish what that unit causes or what the animal felt.
+
+Proprioception concerns sensing the body's position and movement. Switch from force to hand position. Compare the timing of the two errors. Mechanical forces and movement covary here, so successful force prediction alone cannot establish independent force coding.

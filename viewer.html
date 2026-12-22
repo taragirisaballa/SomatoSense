@@ -21,6 +21,17 @@ input{accent-color:#62e5ce}#slider{flex:1;min-width:130px}b{color:#62e5ce}em{col
 <h3>HAND POSITION ERROR / MM</h3><canvas id="error" width="510" height="130"></canvas>
 <small>−300 to +240 ms from movement onset · <em>orange marks bump</em> · shaded 200 ms spike history</small></article></section>
 <footer>Ridge decoder · 20 ms frames · <span id="event"></span></footer>
+<article style="margin-top:18px">
+<nav><b>Inside the decoder</b>
+<select id="target" aria-label="Decoded variable">
+<option>X position</option><option>Y position</option><option>X velocity</option><option>Y velocity</option><option>X force</option><option>Y force</option>
+</select><select id="unit" aria-label="Recorded unit"></select>
+<button id="example">Trial 800 · movement onset</button></nav>
+<p id="sum"></p>
+<div id="bins" style="display:flex;gap:24px;flex-wrap:wrap"></div>
+<p id="impact"></p>
+<small>Each term is (count − training mean) ÷ training SD × fitted weight. Replacing one unit with its average tests this fixed decoder. Correlated units can share information.</small>
+</article>
 <script>
 const data=/*DATA*/null, $=id=>document.getElementById(id)
 const teal='#62e5ce',white='#e3eef1',orange='#ffb16a'
@@ -31,6 +42,25 @@ function line(c,pts,color,w=2){
 }
 function dot(c,x,y,r,color){
  c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,7);c.fill()
+}
+for(const [j,id] of data.ids.entries())$('unit').add(new Option('Unit '+id,j))
+function explain(a,i,t,show,r){
+ const j=+$('unit').value,k=$('target').selectedIndex
+ const [mu,sd,w,base]=data.model
+ const label=['mm','mm','mm/s','mm/s','N','N'][k]
+ const fmt=x=>x.toFixed(3)+' '+label
+ const ranges=[[0,50],[50,100],[100,200]]
+ const terms=ranges.map(([lo,hi],h)=>{
+  const m=j+65*h
+  const n=a.spikes[j].filter(x=>x>=t-hi&&x<t-lo).length
+  const delta=(n-mu[m])/sd[m]*w[m][k]
+  return {delta,text:'<div><small>'+lo+'–'+hi+' ms ago</small><br>'+n+' spikes · <b>'+fmt(delta)+'</b></div>'}
+ })
+ r.fillStyle='#ffb16a55';r.fillRect(0,j*4,510,4)
+ const pred=a.pred[i][k],removed=pred-terms.reduce((v,q)=>v+q.delta,0)
+ $('bins').innerHTML=terms.map(q=>q.text).join('')
+ $('sum').textContent='Training mean '+fmt(base[k])+'  +  population shift ('+fmt(pred-base[k])+')  =  '+fmt(pred)+(show?'   /   Recorded '+fmt(a.real[i][k]):'')
+ $('impact').textContent='With this unit set to its training mean, the estimate becomes '+fmt(removed)+'.'
 }
 function render(){
  const a=data.trials.find(t=>t.id==$('trial').value),i=+$('slider').value,t=data.times[i],show=$('truth').checked
@@ -67,6 +97,7 @@ function render(){
   if(show&&a.bump!==null)line(ctx,[[tx(a.bump),0],[tx(a.bump),260]],orange)
   line(ctx,[[tx(t),0],[tx(t),260]],teal)
  }
+ explain(a,i,t,show,r)
  $('key').hidden=!show
  $('clock').value=t+' ms'
  $('stats').textContent='Decoded force '+Math.hypot(...a.pred[i].slice(4)).toFixed(2)+' N'+(show?' · Error '+errs[i].toFixed(1)+' mm':'')
@@ -81,7 +112,14 @@ $('play').onclick=()=>{
  render();$('play').textContent='Pause'
  timer=setInterval(()=>{s.stepUp();render();if(+s.value===17)stop()},20/+$('speed').value)
 }
-$('truth').onchange=render
+for(const id of ['truth','unit','target'])$(id).onchange=render
+$('raster').onclick=ev=>{
+ const box=$('raster').getBoundingClientRect()
+ $('unit').value=Math.min(64,Math.floor(65*(ev.clientY-box.top)/box.height));render()
+}
+$('example').onclick=()=>{
+ stop();$('trial').value='800';$('slider').value=5;$('target').selectedIndex=5;$('unit').value=data.ids.indexOf(2601);render()
+}
 for(let id of ['trial','slider','speed'])$(id).oninput=()=>{stop();render()}
 render()
 </script>
