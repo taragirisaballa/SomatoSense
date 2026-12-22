@@ -25,3 +25,7 @@ Stage 01 complete. Validation R² position / velocity / interaction force = 0.65
 ## 2026-12-22 · Population Explorer
 
 Complete labeled file SHA-256 verified and Stage 01 report reproduced. Added directional tuning before disturbance classification to check how much task direction predicts on its own. Separate fits cannot establish transfer across conditions. Next test transfer and compare against matched movement before interpreting peak differences.
+
+## Stage 02b · Population geometry
+
+Standalone PCA experiment complete. Compare shared vs condition-specific direction readouts next by training on reaches and testing on bumps, then reversing the split. Include matched motion controls before interpreting transfer. Keep research figures independent of product design.

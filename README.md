@@ -54,3 +54,19 @@ Open Population Explorer in the generated replay. Select unit 2601. Switch from 
 For each unit and condition, count spikes in [0,150) ms after movement onset and divide by 0.15 s. Fit rate = intercept + b cos(θ) + c sin(θ) by least squares on training trials. The peak is atan2(c,b). The angle is the task label, which covaries with motion and force. This descriptive encoding analysis cannot isolate proprioception or establish disturbance detection.
 
 [Results](outputs/tuning.txt) compare validation MSE with each unit’s condition-specific training mean. Positive gain favors tuning. The population score pools squared errors, so high-rate units can dominate. Improved unit counts are descriptive. Intervals resample validation trials 5,000 times with the trained model fixed. A one-sided permutation check shuffles predicted trial rows 4,999 times within each condition, preserving the population vector and assuming exchangeable trials. Both tests concern this session. Different trial sets and noise levels preclude interpreting the score gap as evidence that reaches encode direction more strongly.
+
+## Lesson 3 · How many dimensions carry direction?
+
+![Population reconstruction, direction readout and held-out trajectories](outputs/manifold.png)
+
+Run `MPLBACKEND=Agg MPLCONFIGDIR=work/mpl work/env/bin/python experiments/manifold.py` after verification. [Full scores and confidence intervals](outputs/manifold.csv).
+
+Each point along a trajectory starts as 65 spike counts from the preceding 100 ms. Frames run from −100 to +240 ms around movement onset in 20 ms steps. Overlapping windows smooth the paths. We standardize each unit and fit one PCA basis on 272 training trials across both conditions. The first two axes show validation trial averages for two example directions. Their signs are arbitrary. No validation frames enter the fit.
+
+**Left** · Ten axes retain 31.2% of squared validation activity relative to the training mean, compared with 20.1% for 100 control fits that independently shuffle training trials within each unit. This control preserves shared event timing but disrupts both common direction and other trial-specific covariation.
+
+**Middle** · At +160 ms, separate ridge models predict the cosine and sine of the reach target or imposed bump direction from the preceding 100 ms. Each uses centered features, an unpenalized intercept and 0.1 penalty under mean squared loss. Scores measure squared vector error reduction relative to the training mean vector, not classification accuracy. The 65-axis model is equivalent to ridge on all standardized units by rotation invariance.
+
+**Right** · Ten axes retain much of the directional signal even though the two plotted axes capture only 12.2% of overall activity. A path represents a population state, not the physical path of the hand. The small example groups illustrate trajectories only.
+
+At ten axes the score gap to all 65 is 3.5 percentage points for reaches (95% interval −5.6 to 12.3) and 3.6 for bumps (−1.0 to 8.4). Intervals pair 2,000 whole-trial bootstrap draws within each validation condition, holding training fixed. Ten is an illustrative comparison among eight ranks. These exploratory results reuse the same 52 reaches and 40 bumps as earlier lessons. They establish neither equivalence nor a minimum feedback bandwidth. A shared basis with separate readouts leaves cross-condition transfer open.
