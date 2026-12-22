@@ -46,3 +46,11 @@ Click a raster row to inspect one recorded unit. For each of three windows, ridg
 At onset, unit 2601 adds about 0.093 N across its three windows. Replacing its counts with their training means gives 0.285 N. This measures sensitivity of a fixed readout. Other units may carry similar information, and the experiment cannot establish what that unit causes or what the animal felt.
 
 Proprioception concerns sensing the body's position and movement. Switch from force to hand position. Compare the timing of the two errors. Mechanical forces and movement covary here, so successful force prediction alone cannot establish independent force coding.
+
+## Lesson 2 · Does direction predict firing?
+
+Open Population Explorer in the generated replay. Select unit 2601. Switch from Reach target to Bump direction. The training peak moves from 356° to 115°, but the bump fit loses to a constant on validation trials. The apparent shift is insufficient evidence for a change in preferred direction. Compare unit 2501 on reaches and 5101 on bumps as strong illustrative cases selected after scoring.
+
+For each unit and condition, count spikes in [0,150) ms after movement onset and divide by 0.15 s. Fit rate = intercept + b cos(θ) + c sin(θ) by least squares on training trials. The peak is atan2(c,b). The angle is the task label, which covaries with motion and force. This descriptive encoding analysis cannot isolate proprioception or establish disturbance detection.
+
+[Results](outputs/tuning.txt) compare validation MSE with each unit’s condition-specific training mean. Positive gain favors tuning. The population score pools squared errors, so high-rate units can dominate. Improved unit counts are descriptive. Intervals resample validation trials 5,000 times with the trained model fixed. A one-sided permutation check shuffles predicted trial rows 4,999 times within each condition, preserving the population vector and assuming exchangeable trials. Both tests concern this session. Different trial sets and noise levels preclude interpreting the score gap as evidence that reaches encode direction more strongly.

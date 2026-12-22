@@ -21,3 +21,7 @@ Use DANDI 000127, the official train and val rows, and all recorded units for a 
 Keep scratch in work/ and figures and results in outputs/. Record decisions here. Independent of NeuroMirror.
 
 Stage 01 complete. Validation R² position / velocity / interaction force = 0.653 / 0.672 / 0.366 overall and 0.590 / 0.427 / 0.305 on bumps. Bump force bands under-cover. Test incremental information over kinematics before attributing reconstruction to force-specific coding. Stage 02 remains unstarted.
+
+## 2026-12-22 · Population Explorer
+
+Complete labeled file SHA-256 verified and Stage 01 report reproduced. Added directional tuning before disturbance classification to check how much task direction predicts on its own. Separate fits cannot establish transfer across conditions. Next test transfer and compare against matched movement before interpreting peak differences.

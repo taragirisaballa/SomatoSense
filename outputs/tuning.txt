@@ -1,0 +1,2 @@
+Reach target: 141 train / 52 validation, 53/65 units improved, population MSE reduction 42.29%, mean gain 43.61 Hz² (95% CI 34.18 to 54.14), permutation p=0.0002
+Bump direction: 131 train / 40 validation, 47/65 units improved, population MSE reduction 33.81%, mean gain 29.16 Hz² (95% CI 24.24 to 34.24), permutation p=0.0002

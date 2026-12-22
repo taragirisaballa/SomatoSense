@@ -32,6 +32,17 @@ input{accent-color:#62e5ce}#slider{flex:1;min-width:130px}b{color:#62e5ce}em{col
 <p id="impact"></p>
 <small>Each term is (count − training mean) ÷ training SD × fitted weight. Replacing one unit with its average tests this fixed decoder. Correlated units can share information.</small>
 </article>
+<article style="margin-top:18px">
+<nav><b>Population Explorer</b><select id="condition" aria-label="Task condition"><option>Reach target</option><option>Bump direction</option></select>
+<select id="cell" aria-label="Tuning unit"></select></nav>
+<p id="direction"></p>
+<canvas id="curve" width="1000" height="285" aria-label="Firing rate versus task direction"></canvas>
+<b>━ Training fit</b>　● Training mean　<em>◆ Validation mean</em>　<small>Counts below each angle · train / validation</small>
+<p id="score"></p>
+<small id="summary"></small>
+<p>Each dot averages spike rates over the first 150 ms after movement onset. The model sees only task direction. A peak suggests a preferred direction. Check whether the orange diamonds follow the curve.</p>
+<small>Separate fits for reaches and bumps. Negative fitted rates indicate a limitation of the linear model. Small samples can make validation means noisy.</small>
+</article>
 <script>
 const data=/*DATA*/null, $=id=>document.getElementById(id)
 const teal='#62e5ce',white='#e3eef1',orange='#ffb16a'
@@ -62,7 +73,40 @@ function explain(a,i,t,show,r){
  $('sum').textContent='Training mean '+fmt(base[k])+'  +  population shift ('+fmt(pred-base[k])+')  =  '+fmt(pred)+(show?'   /   Recorded '+fmt(a.real[i][k]):'')
  $('impact').textContent='With this unit set to its training mean, the estimate becomes '+fmt(removed)+'.'
 }
+for(const [j,id] of data.ids.entries())$('cell').add(new Option('Unit '+id,j))
+function tuning(){
+ const j=+$('unit').value,g=data.groups[$('condition').selectedIndex]
+ $('cell').value=j
+ const [a,b,c]=g.beta[j],amp=Math.hypot(b,c)
+ const fit=x=>a+b*Math.cos(x*Math.PI/180)+c*Math.sin(x*Math.PI/180)
+ const pref=(Math.atan2(c,b)*180/Math.PI+360)%360
+ const ctx=$('curve').getContext('2d')
+ ctx.clearRect(0,0,1000,285)
+ const upper=Math.ceil(Math.max(1,a+amp,...g.bins.flatMap(q=>q.means.map(m=>m[j]))))
+ const lower=Math.floor(Math.min(0,a-amp))
+ const x=d=>75+d*2.4,y=v=>215-185*(v-lower)/(upper-lower)
+ ctx.font='16px system-ui';ctx.textAlign='center'
+ for(const v of new Set([lower,0,upper])){
+  line(ctx,[[64,y(v)],[953,y(v)]],'#426071',1)
+  ctx.fillStyle=white;ctx.fillText(v+' Hz',31,y(v)+5)
+ }
+ line(ctx,Array.from({length:361},(_,d)=>[x(d),y(fit(d))]),teal,3)
+ g.bins.forEach((q,h)=>{
+  const X=x(h*45),Y=y(q.means[1][j])
+  dot(ctx,X,y(q.means[0][j]),5,white)
+  line(ctx,[[X,Y-7],[X+7,Y],[X,Y+7],[X-7,Y],[X,Y-7]],orange,3)
+  ctx.fillStyle=white;ctx.fillText(h*45+'°',X,243)
+  ctx.fillStyle='#93acba';ctx.fillText(q.n.join(' / '),X,269)
+ })
+ ctx.fillText('360°',x(360),243)
+ $('direction').textContent='Unit '+data.ids[j]+' · fitted peak '+(amp<1e-8?'undefined':Math.round(pref)%360+'°')+' · modulation amplitude '+amp.toFixed(2)+' Hz'
+ $('score').textContent='Held-out error reduction vs constant '+g.base[j].toFixed(2)+' Hz baseline: '+g.gain[j].toFixed(2)+' Hz²'+(g.gain[j]<0?' · constant wins':'')
+ $('summary').textContent=g.report
+}
+$('condition').onchange=tuning
+$('cell').onchange=()=>{$('unit').value=$('cell').value;render()}
 function render(){
+ tuning()
  const a=data.trials.find(t=>t.id==$('trial').value),i=+$('slider').value,t=data.times[i],show=$('truth').checked
  const context=id=>{let c=$(id).getContext('2d');c.clearRect(0,0,600,420);return c}
  const c=context('arm'),r=context('raster'),e=context('error')
