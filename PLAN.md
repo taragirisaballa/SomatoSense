@@ -1,0 +1,23 @@
+# SomatoSense | 2026-12-21
+
+An interactive neural sensory twin of an arm. Real, held-out replay is the core. Hide the measured trajectory, reconstruct from spikes as they arrive, reveal ground truth and compare errors through an unexpected bump. Display measured uncertainty coverage alongside estimates. No fixed schedule.
+
+## Scientific question
+
+How much information about ongoing movement and hand–handle force is linearly accessible in recent Area 2 population activity? Does activity add evidence about a disturbance beyond what the motion and task timing already predict?
+
+The released Han session has eight observed bump directions. The force channels measure interaction with a handle, including forces during voluntary movement. They cannot isolate an imposed external load. Movement onset on bump trials can correspond to passive displacement. Comparing event-aligned reach and bump windows cannot establish agency, subjective surprise or spontaneous bump detection.
+
+## Stage 01 | Reconstruction
+
+Use DANDI 000127, the official train and val rows, and all recorded units for a custom within-session analysis. Compare a fixed causal ridge readout to a constant, an average movement trajectory with privileged timing and a within-condition trial mismatch. Report separate bump and reach errors, a median-error bump and empirical interval coverage. No future spikes or behavior enter the readout. Alignment is retrospective.
+
+## Later decisions
+
+1. Test disturbance information with continuous windows, false alarms, latency, cue controls and matched kinematics. Check support before making claims about movement source. Reserve independent evaluation data before tuning.
+2. Compare short and longer histories, then nonlinear and probabilistic models only where they answer questions about temporal integration, nonlinear information or uncertainty.
+3. Build replay with hide/reveal and neuron removal. Test bandwidth at a fixed downstream task and actual bit budget. Arbitrary pushes require a separately labeled simulation. Neither compression nor simulation establishes perception or stimulation effects.
+
+Keep scratch in work/ and figures and results in outputs/. Record decisions here. Independent of NeuroMirror.
+
+Stage 01 complete. Validation R² position / velocity / interaction force = 0.653 / 0.672 / 0.366 overall and 0.590 / 0.427 / 0.305 on bumps. Bump force bands under-cover. Test incremental information over kinematics before attributing reconstruction to force-specific coding. Stage 02 remains unstarted.

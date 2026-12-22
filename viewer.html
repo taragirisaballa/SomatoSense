@@ -1,0 +1,87 @@
+<!doctype html><meta charset=utf-8><title>SomatoSense · Neural replay</title>
+<style>
+body{background:#09131b;color:#e3eef1;font:15px system-ui;margin:4vh auto;width:min(1100px,94vw)}
+header,nav,footer{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+h1{letter-spacing:-1px;margin-right:auto}small,h3{font:12px monospace;letter-spacing:1px;color:#93acba}
+section{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;margin:18px 0}
+article{background:#101f2b;border:1px solid #243949;padding:16px;border-radius:14px}
+canvas{width:100%;display:block}button,select{font:inherit;padding:9px;color:inherit;background:#1b3343;border:0;border-radius:7px}
+button{cursor:pointer}#play{background:#62e5ce;color:#071d23;width:85px}
+input{accent-color:#62e5ce}#slider{flex:1;min-width:130px}b{color:#62e5ce}em{color:#ffb16a;font-style:normal}
+@media(max-width:700px){section{display:block}}
+</style>
+<header><h1>SomatoSense</h1><small>AREA 2 / HAN · VALIDATION</small><select id="trial"></select></header>
+<nav><button id="play">Play</button><select id="speed"><option value=".05">0.05×</option><option value=".1" selected>0.1×</option><option value=".25">0.25×</option><option value="1">1×</option></select>
+<input id="slider" type="range" min="0" max="17" value="7"><output id="clock"></output><label><input id="truth" type="checkbox" checked> Reveal measurements</label></nav>
+<section><article><h3>HAND POSITION · XY / FORCE ARROWS</h3>
+<canvas id="arm" width="600" height="420"></canvas>
+<b>● Decoded</b>　<span id="key">○ Recorded</span><p id="stats"></p>
+<small>Illustrative joints · 20 mm grid · shaded 90% marginal error ranges</small></article>
+<article><h3>65 UNITS / SPIKE TIMES</h3><canvas id="raster" width="510" height="260"></canvas>
+<h3>HAND POSITION ERROR / MM</h3><canvas id="error" width="510" height="130"></canvas>
+<small>−300 to +240 ms from movement onset · <em>orange marks bump</em> · shaded 200 ms spike history</small></article></section>
+<footer>Ridge decoder · 20 ms frames · <span id="event"></span></footer>
+<script>
+const data=/*DATA*/null, $=id=>document.getElementById(id)
+const teal='#62e5ce',white='#e3eef1',orange='#ffb16a'
+for(const a of data.trials)$('trial').add(new Option('Trial '+a.id,a.id))
+$('trial').value='800'
+function line(c,pts,color,w=2){
+ c.beginPath();pts.forEach(([x,y])=>c.lineTo(x,y));c.strokeStyle=color;c.lineWidth=w;c.stroke()
+}
+function dot(c,x,y,r,color){
+ c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,7);c.fill()
+}
+function render(){
+ const a=data.trials.find(t=>t.id==$('trial').value),i=+$('slider').value,t=data.times[i],show=$('truth').checked
+ const context=id=>{let c=$(id).getContext('2d');c.clearRect(0,0,600,420);return c}
+ const c=context('arm'),r=context('raster'),e=context('error')
+ const xy=v=>[300+1.6*v[0],170-1.6*v[1]],tx=m=>10+(m+300)*.9
+ for(let x=12;x<600;x+=32)line(c,[[x,0],[x,420]],'#203644',1)
+ for(let y=10;y<420;y+=32)line(c,[[0,y],[600,y]],'#203644',1)
+ const [px,py]=xy(a.pred[i]),[dx,dy]=data.widths[i]
+ c.fillStyle='#62e5ce22';c.fillRect(px-1.6*dx,py-1.6*dy,3.2*dx,3.2*dy)
+ function limb(arr,col){
+  let v=arr[i],[x,y]=xy(v),u=x-220,h=y-395,d=Math.hypot(u,h)
+  let k=Math.sqrt(Math.max(0,210**2-d*d/4))/d
+  let elbow=[220+u/2-h*k,395+h/2+u*k]
+  line(c,[[220,395],elbow,[x,y]],col+'65',9)
+  dot(c,...elbow,7,col);dot(c,x,y,6,col)
+  line(c,arr.slice(0,i+1).map(xy),col)
+  let X=x+40*v[4],Y=y-40*v[5],b=Math.atan2(Y-y,X-x)
+  line(c,[[x,y],[X,Y]],col,3)
+  if(Math.hypot(X-x,Y-y)>7)for(let z of [-.5,.5])line(c,[[X,Y],[X-9*Math.cos(b+z),Y-9*Math.sin(b+z)]],col,3)
+ }
+ if(show)limb(a.real,white)
+ limb(a.pred,teal)
+
+ r.fillStyle='#62e5ce16';r.fillRect(tx(t-200),0,180,260)
+ a.spikes.forEach((row,j)=>row.forEach(m=>{r.fillStyle=m<t?teal:'#476276';r.fillRect(tx(m),4*j,1.7,3)}))
+ const errs=a.pred.map((v,j)=>Math.hypot(v[0]-a.real[j][0],v[1]-a.real[j][1]))
+ if(show){
+  let max=Math.max(...errs,10)
+  line(e,errs.slice(0,i+1).map((v,j)=>[tx(data.times[j]),120-100*v/max]),white)
+  e.fillStyle=white;e.font='15px monospace';e.fillText(max.toFixed(1)+' mm',4,20);e.fillText('0',4,120)
+ }
+ for(let ctx of [r,e]){
+  if(show&&a.bump!==null)line(ctx,[[tx(a.bump),0],[tx(a.bump),260]],orange)
+  line(ctx,[[tx(t),0],[tx(t),260]],teal)
+ }
+ $('key').hidden=!show
+ $('clock').value=t+' ms'
+ $('stats').textContent='Decoded force '+Math.hypot(...a.pred[i].slice(4)).toFixed(2)+' N'+(show?' · Error '+errs[i].toFixed(1)+' mm':'')
+ $('event').textContent=show?(a.bump===null?'Voluntary reach':'Bump at '+a.bump+' ms'):'Measurements hidden'
+}
+let timer
+function stop(){clearInterval(timer);timer=null;$('play').textContent='Play'}
+$('play').onclick=()=>{
+ if(timer)return stop()
+ let s=$('slider')
+ if(+s.value===17)s.value=0
+ render();$('play').textContent='Pause'
+ timer=setInterval(()=>{s.stepUp();render();if(+s.value===17)stop()},20/+$('speed').value)
+}
+$('truth').onchange=render
+for(let id of ['trial','slider','speed'])$(id).oninput=()=>{stop();render()}
+render()
+</script>

@@ -1,0 +1,38 @@
+# SomatoSense
+
+Explore real somatosensory recordings from a macaque reaching task. Compare a causal linear readout with measured hand motion during unexpected mechanical disturbances.
+
+## Neural replay
+
+With Python 3.14, create the environment below and run `MPLCONFIGDIR=work/mpl work/env/bin/python verify.py`. This downloads the 1.82 GB recording, verifies SHA-256, fits the decoder, builds replay.html and compares the report with the reference results. Open replay.html locally. No server required.
+
+Start on trial 800, hide measurements, rewind and play at 0.1×. Reveal the recorded hand and compare the force arrows (40 canvas pixels per newton). Joint geometry is illustrative. The shaded rectangle uses independent coordinate error quantiles. Raster ticks to the right of the cursor are future observations excluded from the readout.
+
+[Explore the recording](notebooks/01_recording.ipynb) in a Jupyter environment with the project dependencies. Trial 800 is a worked example.
+
+![Trial 800](outputs/recording.png)
+
+
+From this directory with Python 3.14 on macOS or Linux, run
+
+    mkdir -p work outputs
+    python3 -m venv work/env
+    work/env/bin/pip install -r requirements.txt
+    curl -fL https://api.dandiarchive.org/api/assets/ded26b6c-418d-43f5-8a37-dfd072c2dbd4/download/ -o work/full.nwb
+    MPLCONFIGDIR=work/mpl work/env/bin/python stage01.py work/full.nwb > outputs/results.txt
+
+Create outputs/ before shell redirection if missing. Use the complete 1822876234-byte labeled file. The initial analysis read selected byte ranges of this asset, including all spike times and the required behavioral windows. Scratch files are not complete NWB downloads.
+
+Source https://dandiarchive.org/dandiset/000127 and https://elifesciences.org/articles/48198 (Chowdhury et al.). The separate test file lacks behavioral targets. This custom analysis uses all 65 units including 16 held out for the NLB neuron prediction challenge. It is not a benchmark submission.
+
+At 20 ms steps from -100 to +240 ms relative to recorded movement onset, predict simultaneous planar position, velocity and handle force from counts 0–50, 50–100 and 100–200 ms before each sample. Exclude the current millisecond. Training-only scaling, fixed ridge penalty 0.1 for mean squared loss. The decoder receives no event markers. Targets use the archive's filtering. Causality describes the spike inputs only.
+
+Scores use Euclidean vector RMSE and pooled R² relative to the evaluation subset's mean vector. Columns are position (mm), velocity (mm/s) and force (N). Clock uses the training trajectory at each aligned time. Shuffle permutes predictions within bump and non-bump validation groups once as a descriptive control. Bands show the 90th percentile absolute error by coordinate and time from five training folds. They are pointwise reference widths, not trial-specific posterior uncertainty. Coverage order is x,y for each target. Representative trial is the upper median bump by position RMSE.
+
+## Recording audit
+
+The Han file has 826 trial rows. Exclude 462 with split none. All 364 train/val rows have result R. Training includes 131 bumps and 141 non-bumps, validation 40 and 52 respectively. Recorded bump time presence agrees with ctr_hold_bump. Validation bump counts at 0 through 315 degrees in 45-degree steps are 5, 3, 3, 6, 3, 6, 6, 8. Across eligible trials bump time minus movement onset ranges from -27 to +49 ms. Minimum movement onset separation is 1.823 s. The trial table also includes start, stop, target onset, go cue, target and condition directions.
+
+There are 1,017,465 spike timestamps and four observation intervals per unit. All analysis windows and histories must lie inside trial and observation boundaries. Behavior starts at zero with 2,223,449 samples per series at 1 kHz. Position and velocity each have two channels and conversion 0.01 to SI. Force has three forces and three moments, of which only Fx and Fy enter here. Joint angles and velocities have seven channels each, muscle lengths and velocities 39 each. No separate hand acceleration series appeared in the behavior group. Only the used variables were checked for sample quality. Test asset f907b288-a9b4-4c6e-9d66-6812f306e253 has 98 trials, 49 units and no behavior group under processing.
+
+Confidence intervals resample whole validation trials in pairs across models, 2,000 draws, conditional on this fitted model and session. Positive clock-minus-ridge error differences favor neural decoding. These intervals do not cover changes across sessions or retraining.

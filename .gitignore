@@ -1,0 +1,7 @@
+work/
+*.nwb
+*.local.md
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
+replay.html
