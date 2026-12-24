@@ -49,3 +49,7 @@ Keep the spike classifier for replay. The hybrid changed two latencies and no hi
 ## Stage 03D · Failure audit
 
 Keep the two-frame detector frozen. The 135° deficit and sensitivity to sampling phase motivate a training-only comparison of direction-specific scores and temporal evidence accumulation. Compare against a single classifier at matched false-alarm budgets. Do not supply true direction at inference. Reserve fresh data for confirmation.
+
+## Stage 03E · Directional and temporal detectors
+
+Partial recovery at 135° costs performance elsewhere. Keep the logistic reference. Avoid further selection on the six validation examples. Next evaluate a locked protocol on independent recordings if available, or use nested blocked resampling for within-session robustness.

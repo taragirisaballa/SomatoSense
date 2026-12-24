@@ -149,3 +149,20 @@ The detector missed all six validation bumps at 135° and all 15 training bumps 
 Median peak planar force change was 2.45 N for misses vs 3.20 N for hits. We subtract mean force over the preceding 50 ms and take the maximum norm through +150 ms. Excluding 135° reverses this difference (3.70 vs 3.20 N). Net displacement at 150 ms was 24.9 vs 36.3 mm overall. Mean unit rate change from −120…0 to +30…150 ms was smaller on misses (median 2.82 vs 4.68 Hz).
 
 For a descriptive comparison fit ten PCs on standardized training counts from +30…150 ms relative to bump or voluntary movement onset. The margin is distance to the same-direction training reach centroid minus distance to the bump centroid. All ten misses remained closer to the bump centroid, though their median margin was smaller (2.79 vs 4.13). This analysis uses known timing and direction. It cannot serve as an online detector or establish the biological cause of a miss.
+
+## Lesson 9 · Can a detector recover the 135° misses?
+
+Run `work/env/bin/python experiments/check_gru.py` and `work/env/bin/python experiments/temporal.py` after verification. [All scores](outputs/temporal.csv) · [Trial and fold results](outputs/temporal_trials.csv)
+
+| Detector | 135° / 6 | Other / 34 | Total / 40 | False alarms | Median hit delay |
+|---|---:|---:|---:|---:|---:|
+| Logistic | 0 | 30 | 30 | 2 | 89 ms |
+| Directional | 3 | 25 | 28 | 5 | 107.5 ms |
+| Accumulation | 0 | 31 | 31 | 3 | 107 ms |
+| GRU ensemble | 1 | 32 | 33 | 8 | 82 ms |
+
+Lesson 7 alarm rules and training folds are reused. Each method gets a threshold from out-of-fold training predictions under 1.5 false alarms per monitored minute. Actual validation rates differ over 262.62 seconds. The GRU exceeds that target at 1.83 per minute. Delay includes hits only. Each detector sees only past spikes and starts fresh at trial boundaries.
+
+Directional takes the maximum of eight one-vs-rest logistic scores trained with bump angle labels. Accumulation averages three consecutive baseline scores. The NumPy GRU uses six overlapping causal frames (200 ms total), zero left padding, 12 hidden units and 200 AdamW updates with 64 positive and 192 negative examples per batch. Average sigmoid scores over seeds 11, 23 and 47 before calibration. These scores are not calibrated probabilities. The finite difference test checks the recurrent gradient. The architectures differ in available history, so comparisons measure whole systems.
+
+Directional recovered trials 40, 466 and 761. It caught 6/15 training examples out of fold at 135°, versus 4/15 for the GRU ensemble. Training folds informed threshold selection. Individual GRUs caught 0, 2 and 0 validation bumps at 135°. Retain all runs. The direction was selected after inspecting these same validation trials. This exploratory analysis cannot establish generalization beyond this recording.
