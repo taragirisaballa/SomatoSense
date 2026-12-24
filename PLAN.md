@@ -33,3 +33,7 @@ Standalone PCA experiment complete. Compare shared vs condition-specific directi
 ## Stage 02c · Transfer
 
 Single-condition readouts failed to generalize cleanly. Use the pooled direction readout as a reference for the replay. Next compare pooled and condition-aware estimates on identical recorded trials. Test whether past spikes support disturbance detection without privileged onset or condition labels before using a learned switch. Reserve independent evaluation for confirmatory claims.
+
+## Stage 03a · Disturbance detection
+
+Retain pooled direction decoding. Show the spike-only alarm independently in research replay. Before adapting estimates, compare with motion and timing controls and check false alarms across longer recordings. The peak rule was explored after inspecting validation results.

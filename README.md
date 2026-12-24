@@ -84,3 +84,24 @@ At +160 ms, a model trained on voluntary reaches missed the direction of measure
 **Motion check.** Greedily pair validation trials without replacement by smallest mean squared path difference (10 ms samples, onset through +150 ms, relative to starting position). Require identical task direction, headings within 20° and displacement ratio at most 1.5. These exploratory criteria yield 22 pairs covering seven directions. The reach-only error on matched bump displacement remains 105.4°. Matching uses behavior for evaluation only. Speed profiles, muscle activity, timing and other factors can still differ.
 
 **Interpretation.** A fixed readout trained on one condition transfers poorly here. This does not establish separate neural codes or rule out a shared representation. The analysis reuses one session's validation split, and movement alignment is retrospective. The time course cannot establish online detection latency.
+
+## Lesson 5 · Does detecting a bump improve direction decoding?
+
+![Detector response and instantaneous mixture errors](outputs/context.png)
+
+Run `MPLBACKEND=Agg MPLCONFIGDIR=work/mpl work/env/bin/python experiments/context.py`. [Trial results](outputs/context.csv). The figure aligns detector scores for display only. Points above the diagonal indicate worse estimates from the instantaneous mixture.
+
+A logistic model scans each eligible trial every 20 ms after 100 ms of history. Inputs are two consecutive 50 ms spike counts per unit. Training labels mark 20–200 ms after bumps. Standardization and fitting use the 272 training trials only. Two consecutive scores at least 0.5 start an alarm. Count the first alarm within 0–200 ms as a hit and every alarm outside that interval as false.
+
+On validation, 32/40 bumps triggered alarms with a median 83.5 ms delay among hits. Six false alarms occurred over 262.62 monitored seconds, four on three of 52 reach trials and two on bump trials. These are trial scans with known boundaries in one task. Task phase and movement may help classification. The delay includes binning and confirmation.
+
+We evaluated hand displacement direction at +160 ms relative to measured movement onset as in Lesson 4. Only the detector runs without movement alignment. We blended the two specialist vectors with the latest available score before measuring absolute angular error.
+
+| Model | Reach | Bump | Overall |
+|---|---:|---:|---:|
+| Pooled | 18.0° | 21.4° | 19.5° |
+| Instantaneous mixture | 20.4° | 48.9° | 32.8° |
+| Recent peak mixture | 20.7° | 21.6° | 21.1° |
+| Known condition | 20.4° | 11.4° | 16.5° |
+
+After seeing the instantaneous failure we tried the maximum of seven trailing scores spanning 120 ms. This exploratory change recovered much of the loss. Pooled minus peak mean error was −1.6° (95% paired bootstrap interval −6.1° to +2.5°, 5,000 validation trial resamples). The same validation set has informed multiple analyses. Independent confirmation remains necessary. Detector scores are uncalibrated and do not measure direction uncertainty.
