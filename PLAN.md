@@ -37,3 +37,7 @@ Single-condition readouts failed to generalize cleanly. Use the pooled direction
 ## Stage 03a · Disturbance detection
 
 Retain pooled direction decoding. Show the spike-only alarm independently in research replay. Before adapting estimates, compare with motion and timing controls and check false alarms across longer recordings. The peak rule was explored after inspecting validation results.
+
+## Stage 03b · State estimation
+
+Retain both the Kalman filter and matched-history ridge control for research replay. The filter has no clear overall position advantage over the stronger control. Next compare neural prediction errors against raw counts for disturbance alarms at matched false alarm rates. Test on continuous windows before showing a live warning or claiming adaptive uncertainty.

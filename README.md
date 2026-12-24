@@ -105,3 +105,17 @@ We evaluated hand displacement direction at +160 ms relative to measured movemen
 | Known condition | 20.4° | 11.4° | 16.5° |
 
 After seeing the instantaneous failure we tried the maximum of seven trailing scores spanning 120 ms. This exploratory change recovered much of the loss. Pooled minus peak mean error was −1.6° (95% paired bootstrap interval −6.1° to +2.5°, 5,000 validation trial resamples). The same validation set has informed multiple analyses. Independent confirmation remains necessary. Detector scores are uncalibrated and do not measure direction uncertainty.
+
+## Lesson 6 · Can a dynamical model improve neural reconstruction?
+
+![Trial 800, ellipse coverage and neural prediction errors](outputs/kalman.png)
+
+Run `MPLCONFIGDIR=work/mpl MPLBACKEND=Agg work/env/bin/python experiments/kalman.py`. [Aggregate RMSE and paired intervals](outputs/kalman.csv) · [Trial replay estimates](outputs/kalman_frames.csv).
+
+Fit a linear Gaussian Kalman filter on 272 training trials. The state contains planar hand position and velocity. An affine transition predicts the next state every 20 ms. A second affine model predicts 65 spike counts over the preceding 20 ms from the current state. Both use least squares with empirical residual covariances. Observation noise receives 10% shrinkage toward isotropic noise. Gaussian count errors are an approximation. Each trial starts with the training distribution at −100 ms. The script checks that changing future counts leaves past estimates unchanged.
+
+Across 92 validation trials, propagating the initial state alone gave 28.65 mm position RMSE. Stage 01 ridge gave 16.77 mm and filtering gave 13.86 mm. A follow-up ridge control with the same 20 ms bins as the filter achieved 13.76 mm and 118.94 mm/s versus 131.42 mm/s for filtering. This control trains a separate model for each elapsed frame, so it requires movement alignment. Both comparisons use retrospectively aligned windows. Neither demonstrates continuous tracking.
+
+Intervals use 5,000 paired trial resamples conditional on training. Columns pos and vel report original ridge minus filter, hpos and hvel report history ridge minus filter. The latter position interval spans −1.32 to +1.11 mm. On bumps the filter scored 13.55 mm vs 14.79 mm for history ridge, with an inconclusive difference.
+
+The nominal 90% position ellipse covers 88.9% of frames overall and 87.5% on bumps. Its size depends only on frame index. Coverage varies over time. The right panel measures disagreement between observed and predicted counts, weighted by inverse predicted covariance. A rise around bumps motivates testing this signal against voluntary motion and the Stage 03a detector. It does not estimate the probability of a bump.
