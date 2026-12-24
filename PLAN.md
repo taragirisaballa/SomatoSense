@@ -45,3 +45,7 @@ Retain both the Kalman filter and matched-history ridge control for research rep
 ## Stage 03c · Alarm comparison
 
 Keep the spike classifier for replay. The hybrid changed two latencies and no hit decisions. Retain normalized innovation as a diagnostic. Next examine the ten shared misses against matched motion and firing patterns before expanding model complexity.
+
+## Stage 03D · Failure audit
+
+Keep the two-frame detector frozen. The 135° deficit and sensitivity to sampling phase motivate a training-only comparison of direction-specific scores and temporal evidence accumulation. Compare against a single classifier at matched false-alarm budgets. Do not supply true direction at inference. Reserve fresh data for confirmation.

@@ -133,3 +133,19 @@ All methods scan from 100 ms after trial start in 20 ms steps. They receive no m
 Thresholds were chosen independently using five stratified folds of the 272 training trials. Every fold refits the filter and classifiers. Search 201 score quantiles from 90% through 100% plus silence, maximizing hits under 1.5 false alarms per monitored minute, breaking ties by fewer false alarms then higher threshold. This is an exploratory operating budget. Validation rates can differ. The spike threshold rose from the earlier fixed 0.5 to 0.622, trading two hits for four fewer false alarms.
 
 Require two consecutive scores above or equal to threshold. Count each rising edge outside 0–200 ms after a bump as false. Count only the first in-window alarm toward latency and recall. Trial boundaries are known. The 92 validation trials come from one repeatedly analyzed session. Results concern this specific scalar error summary and hybrid, and do not establish general performance in continuous use.
+
+## Lesson 8 · Why did ten bumps escape detection?
+
+![Scores on all missed bumps with frozen alarm threshold](outputs/misses.png)
+
+Run `MPLCONFIGDIR=work/mpl MPLBACKEND=Agg work/env/bin/python experiments/misses.py` after Lesson 7. The audit verifies all saved spike alarm latencies and false counts. [Trial features](outputs/misses.csv) · [Direction breakdown](outputs/miss_directions.csv) · [Clock sensitivity](outputs/miss_phase.csv).
+
+Six trials (40, 58, 527, 761, 775, 811) crossed 0.622 but lacked two consecutive high scores. Four (108, 363, 466, 747) stayed below threshold through 200 ms. A one-frame rule gives 36 hits and 14 false alarms versus 30 and two. No bump trial produced a later confirmed alarm. Trial 363 did show a late isolated score above threshold on a denser scan.
+
+We shifted the sampling grid through all 20 integer millisecond offsets keeping the 20 ms stride and fixed classifier. Trials 40, 58, 761, 775 and 811 were detected on 1, 6, 3, 10 and 9 offsets respectively. This local sensitivity check does not select an optimal clock or evaluate continuous false alarms.
+
+The detector missed all six validation bumps at 135° and all 15 training bumps in out-of-fold scans. The training folds also calibrated the threshold, so this is a consistency check within one session. At 315° it detected 7/8 validation bumps despite similar median peak change in handle force (2.31 vs 2.39 N) and displacement (24.2 vs 24.9 mm). Direction, posture and mechanics may covary.
+
+Median peak planar force change was 2.45 N for misses vs 3.20 N for hits. We subtract mean force over the preceding 50 ms and take the maximum norm through +150 ms. Excluding 135° reverses this difference (3.70 vs 3.20 N). Net displacement at 150 ms was 24.9 vs 36.3 mm overall. Mean unit rate change from −120…0 to +30…150 ms was smaller on misses (median 2.82 vs 4.68 Hz).
+
+For a descriptive comparison fit ten PCs on standardized training counts from +30…150 ms relative to bump or voluntary movement onset. The margin is distance to the same-direction training reach centroid minus distance to the bump centroid. All ten misses remained closer to the bump centroid, though their median margin was smaller (2.79 vs 4.13). This analysis uses known timing and direction. It cannot serve as an online detector or establish the biological cause of a miss.
