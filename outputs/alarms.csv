@@ -1,0 +1,4 @@
+method,threshold,hits,misses,median_hit_ms,false_alarms,false_per_min,reach_trials_with_false
+Spikes,0.6215618576696665,30,10,89.0,2,0.4569339730408956,2
+Innovation,117.34017836411049,3,37,68.0,13,2.970070824765821,3
+Hybrid,0.5931956965805889,30,10,89.0,2,0.4569339730408956,2

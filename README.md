@@ -119,3 +119,17 @@ Across 92 validation trials, propagating the initial state alone gave 28.65 mm p
 Intervals use 5,000 paired trial resamples conditional on training. Columns pos and vel report original ridge minus filter, hpos and hvel report history ridge minus filter. The latter position interval spans −1.32 to +1.11 mm. On bumps the filter scored 13.55 mm vs 14.79 mm for history ridge, with an inconclusive difference.
 
 The nominal 90% position ellipse covers 88.9% of frames overall and 87.5% on bumps. Its size depends only on frame index. Coverage varies over time. The right panel measures disagreement between observed and predicted counts, weighted by inverse predicted covariance. A rise around bumps motivates testing this signal against voluntary motion and the Stage 03a detector. It does not estimate the probability of a bump.
+
+## Lesson 7 · Can prediction errors identify unexpected bumps?
+
+![Cumulative detections and false alarms](outputs/alarms.png)
+
+Run `MPLBACKEND=Agg MPLCONFIGDIR=work/mpl work/env/bin/python experiments/alarms.py`. [Thresholds and scores](outputs/alarms.csv) · [Trial-level alarms](outputs/alarm_trials.csv)
+
+The spike classifier and hybrid detected the same 30 of 40 bumps with two false alarms each over 262.62 seconds of held-out scans. Each triggered on trial 800 at 121 ms. The hybrid triggered 20 ms earlier on trial 341 and 20 ms later on 637. The innovation score detected only three bumps and produced 13 false alarms, ten during voluntary reaches. Its 68 ms conditional median describes only those three successes. The overlapping curves show why the simple classifier remains the reference.
+
+All methods scan from 100 ms after trial start in 20 ms steps. They receive no movement onset or condition at inference. The spike model uses Lesson 5 logistic regression. The Kalman model learns on aligned training windows and resets at each trial start. Its detector averages five consecutive normalized squared prediction errors over 100 ms. The hybrid adds the five individual errors to the spike classifier. The filter sees longer history through its state. Training on movement windows may poorly represent other trial phases.
+
+Thresholds were chosen independently using five stratified folds of the 272 training trials. Every fold refits the filter and classifiers. Search 201 score quantiles from 90% through 100% plus silence, maximizing hits under 1.5 false alarms per monitored minute, breaking ties by fewer false alarms then higher threshold. This is an exploratory operating budget. Validation rates can differ. The spike threshold rose from the earlier fixed 0.5 to 0.622, trading two hits for four fewer false alarms.
+
+Require two consecutive scores above or equal to threshold. Count each rising edge outside 0–200 ms after a bump as false. Count only the first in-window alarm toward latency and recall. Trial boundaries are known. The 92 validation trials come from one repeatedly analyzed session. Results concern this specific scalar error summary and hybrid, and do not establish general performance in continuous use.

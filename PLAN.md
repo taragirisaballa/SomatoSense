@@ -41,3 +41,7 @@ Retain pooled direction decoding. Show the spike-only alarm independently in res
 ## Stage 03b · State estimation
 
 Retain both the Kalman filter and matched-history ridge control for research replay. The filter has no clear overall position advantage over the stronger control. Next compare neural prediction errors against raw counts for disturbance alarms at matched false alarm rates. Test on continuous windows before showing a live warning or claiming adaptive uncertainty.
+
+## Stage 03c · Alarm comparison
+
+Keep the spike classifier for replay. The hybrid changed two latencies and no hit decisions. Retain normalized innovation as a diagnostic. Next examine the ten shared misses against matched motion and firing patterns before expanding model complexity.
