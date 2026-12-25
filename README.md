@@ -290,3 +290,13 @@ Run `work/env/bin/python experiments/stability.py` after Lesson 21 with the save
 Isolate the history-only generator. Keep the original block-specific training PCA basis for all variants. Generated history refits the readout once using training states updated with a frozen model draw instead of recorded counts on 50% of transitions. State bound projects the recurrent state onto a ball with radius equal to the training 99th percentile norm. Long history extends training from 320 to 920 ms by adding earlier movement preparation and hold. It changes the mix of task phases. The script checks trial and observation boundaries and reproduces the original last eight bins exactly.
 
 Each fold starts 128 simulations from zero with no physical or neural inputs for 250 steps. Start and end rates average the first 320 ms and last second. Flag a trajectory if any unit's expected count exceeds eight in 40 ms. Eight is an empirical screen based on the recorded short windows, not a physiological limit. Reaching a bound on state norm does not bound expected counts at eight.
+
+## Lesson 23 · Stability versus temporal structure
+
+Run `MPLBACKEND=Agg work/env/bin/python experiments/realism.py` after Lesson 22. [Short-window metrics](outputs/realism.csv) · [Seed-level stress tests](outputs/stress_seeds.csv)
+
+![Temporal persistence and extreme rates](outputs/realism.png)
+
+Five additional seeds per fold each generate 91 independent ten-second trajectories. Compare the first eight bins to 91 held-out trials per fold. Center each unit by its across-trial mean at each time, then pool lagged count products and normalize by the two vector norms. This differs from the physical-model residual slope in Lesson 21. Trial-varying movement and direction contribute to recorded correlations. No matched ten-second recording is assumed. Last-window columns describe simulations only.
+
+The 99th percentile state bound preserved adjacent-bin correlation but flagged 76/1820 runs. Generated-history training flagged none but reduced correlation from 0.112 to 0.076. After seeing this trade-off we tested the 90th percentile of training state norms on the same seeds. It flagged none and retained 0.106 correlation, versus 0.199 measured. Mean rates moved from 8.38 to 8.61 Hz. This exploratory result does not establish universal stability. The generated-history intervention uses one fitted training realization per block. Seed repeats vary simulation noise only.

@@ -77,3 +77,7 @@ Unit 1001 is one of five rising units before the lower speed crossing. Treat the
 ## Recurrent encoding
 
 Prior recorded activity improves conditional prediction across blocks. Recursive replay can evolve without recorded spikes when driven by measured arm state. Keep physical-only as the reconstruction reference. Unforced history drift makes full feedback unsuitable for long simulation. Half gain is a diagnostic. Next test training with generated history and assess stability on longer measured sequences before connecting arbitrary virtual pushes.
+
+## Stability comparison
+
+The exploratory 90th percentile state bound retained most of the original autonomous model's short-lag persistence without flagged bursts. It still underrepresents population fluctuations and longer lags. Validate the bound in physically driven replay, checking whether genuine high-amplitude responses are suppressed, before adopting it for the interactive arm.
