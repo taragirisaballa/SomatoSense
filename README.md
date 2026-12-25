@@ -208,3 +208,11 @@ For each block train one ridge decoder on real spikes from the other three block
 Mean uses training target means. Shuffled permutes dynamic expected trajectories within block and condition. Average squared errors across 50 shuffles or Poisson draws before taking square roots. Local work/roundtrip.npz contains mean trajectories for stochastic sources. Smooth expected counts remove variability and use physical state as input, so lower reconstruction error cannot establish biological superiority. Different time windows and splits preclude direct comparison with Stage 01.
 
 Dynamic sampled position RMSE was 24.90 mm vs 22.46 with real spikes and 36.20 for the mean. Dynamic sampled force error was 1.30 N vs 1.10 for real spikes. Trial 800 illustrates suppressed early force and velocity. The first point already follows the bump. This offline test cannot demonstrate closed-loop control or perception.
+
+## Lesson 14 · Does sampling explain the reconstruction gap?
+
+Run `work/env/bin/python experiments/noise_audit.py` after Lesson 13. [Error decomposition](outputs/noise_audit.csv)
+
+For the frozen linear readout, independent Poisson sampling adds exactly the sum of expected counts times squared decoder weights to each output's expected squared error. Averaging this quantity avoids Monte Carlo noise. Dynamic minus original position RMSE was +0.54 mm (paired 95% interval +0.25 to +0.77 mm). Mean prediction MSE rose by 26.32 mm² while sampling MSE rose by only 0.39 mm². Intervals resample 364 whole trials 5,000 times conditional on trained models and independence across trials. They omit retraining and session drift.
+
+For the dynamic model the sum of squared residuals divided by summed expected counts was 0.89 across individual units and 1.71 after summing units within each frame. Both ratios have expectation one for correctly specified independent Poisson counts. Residuals include systematic errors and unmodeled inputs. These ratios alone cannot identify neural coupling.
