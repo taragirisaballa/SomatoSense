@@ -254,3 +254,13 @@ Run `work/env/bin/python experiments/premove.py` after verification. [20 ms bins
 On 193 voluntary reaches, the last 20 ms before the dataset marker averaged 30.31 Hz, with a median within-bin mean hand speed of 37.15 mm/s. The recorded marker occurred near 50 mm/s. Treat it as a movement threshold. The go cue and target appearance are only 1–2 ms apart. Splitting trials at median cue-to-marker delay gives peaks at +250 and +310 ms from the cue, both at −10 ms from the marker. These are noisy group averages.
 
 As a sensitivity check, locate the start of the uninterrupted run above 10 mm/s ending at the marker, searching back 200 ms. It occurs a median 43 ms earlier. The preceding 40 ms still average 20.08 Hz vs 8.84 Hz from −200 to −40 ms before the cue. This definition allows earlier motion and uses processed velocity. It cannot establish when muscle activation began or isolate an internal prediction.
+
+## Lesson 19 · Is the early rise shared across units?
+
+Run `work/env/bin/python experiments/early_population.py`. [All 390 comparisons](outputs/early_units.csv) · [Target readout](outputs/early_direction.csv)
+
+Compare each 60 ms window with −120 to −60 ms before the cue. Cue uses +60 to +120 ms from go. Early, rising, marker and after end at −100, −40, 0 and +100 ms from the movement marker. Speed10 ends at the earlier crossing defined in Lesson 18. For each contrast divide the sum of paired differences by their Euclidean norm. Use 9,999 random whole-trial sign flips shared across contrasts and the maximum absolute statistic across all 65 units and six windows. Adjusted p values assume exchangeable signs under the null. This exploratory screen cannot correct prior selection of unit 1001, windows or thresholds.
+
+At adjusted p ≤ .05 the speed10 window showed increases for 1001, 2201, 7001, 9501 and 9601 and a decrease for 3602. Unit 1001 rose 7.86 Hz (adjusted p=.0002). All five increases had consistent signs in all four blocks. At the marker 12 rose and three fell. At the cue window none passed the threshold.
+
+Predict target direction as a unit vector with fixed ridge penalty 0.1 and four held-out chronological blocks of voluntary trials. Use spike counts expressed as rates, three successive 20 ms mean velocity vectors, or both. Scores are squared error reductions against the zero vector. Speed10 scores were .097, .405 and .260 respectively. This fixed model shows no incremental gain from spikes over velocity. The unequal feature counts and shared penalty can penalize the larger model. Alignment uses later behavior and the velocity series is processed. This cannot demonstrate prospective prediction or rule out preparatory activity.

@@ -69,3 +69,7 @@ Shared residual ranks improve pair covariance and population fluctuations. Keep 
 ## Unit-level audit
 
 Excess shrinkage is a contributor to lost movement information. Keep the light dynamic model as a candidate. Investigate pre-movement activity with cue-aligned timing controls, baseline hand and muscle state, and past spikes. Separate what an arm-only simulator can predict from what requires real neural history. Unit 1001 is a discovery example, not an independent test.
+
+## Movement timing audit
+
+Unit 1001 is one of five rising units before the lower speed crossing. Treat the conventional onset as a speed marker. Test whether baseline state and past neural activity explain residual firing beyond subtle kinematics. Keep the history-assisted model separate from arm-only simulation and evaluate without retrospective alignment before claiming anticipation.
