@@ -272,3 +272,13 @@ Run `work/env/bin/python experiments/recurrent.py` after Lesson 17. [Four-block 
 At 40 ms resolution project centered counts onto ten training covariance PCs. The recurrent state averages the previous state and the latest projection equally. A bounded transformation of this state enters a Poisson regression with the same penalty as the light physical model. All trials start at zero latent state. Each outer block excludes test trials from fitting, including PCA.
 
 History uses past recorded counts alone. Hybrid adds past recorded counts to physical inputs. Recursive uses the same hybrid weights with predicted means fed back from frame one. Physical uses only measured arm variables. Unforced is a control feeding back the history model's means with neither spikes nor physical input. With identical initialization this deterministic control must generate the same trajectory for every trial within a fold. It has no cue specifying a disturbance. Scores evaluate conditional means against observed counts. Recursive mean feedback is an approximation for nonlinear dynamics. Physical inputs still use the archive's processed measurements.
+
+## Lesson 21 · What happens when feedback runs on generated counts?
+
+Run `work/env/bin/python experiments/free_run.py` after Lesson 20. [Replay comparison](outputs/free_run.csv) · [Unforced stress test](outputs/drift.csv)
+
+![Neural response and reconstruction](outputs/free_run.png)
+
+For 50 draws per held-out trial, sample Poisson counts and use them to update the ten-dimensional state. No recorded spikes enter generation. Recursive still receives physical history, while unforced uses the history-only model. Recorded and generated counts are decoded with identical training-only weights. Residual slopes use the physical-only mean as reference. The local free_run.npz contains one recursive draw per trial and pre-update states. PCA bases differ between blocks.
+
+A separate 128-run per fold stress test extends unforced generation to 250 bins (10 seconds), far beyond the 320 ms training windows. Full feedback drifted, reaching 67.23 expected spikes per bin. After seeing this failure we halved the latent input before tanh without refitting. This reduced the maximum to 2.65 in unforced stress tests. In physically driven 320 ms replay, maxima changed from 9.46 to 7.04. Damping also weakened temporal persistence. No guarantee of long-run biological realism follows from bounded rates.

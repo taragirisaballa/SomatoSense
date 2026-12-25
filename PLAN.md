@@ -73,3 +73,7 @@ Excess shrinkage is a contributor to lost movement information. Keep the light d
 ## Movement timing audit
 
 Unit 1001 is one of five rising units before the lower speed crossing. Treat the conventional onset as a speed marker. Test whether baseline state and past neural activity explain residual firing beyond subtle kinematics. Keep the history-assisted model separate from arm-only simulation and evaluate without retrospective alignment before claiming anticipation.
+
+## Recurrent encoding
+
+Prior recorded activity improves conditional prediction across blocks. Recursive replay can evolve without recorded spikes when driven by measured arm state. Keep physical-only as the reconstruction reference. Unforced history drift makes full feedback unsuitable for long simulation. Half gain is a diagnostic. Next test training with generated history and assess stability on longer measured sequences before connecting arbitrary virtual pushes.

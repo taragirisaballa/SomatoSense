@@ -15,11 +15,11 @@ def advance(state,counts,projection):
     return .5*state+.5*((counts-mu)@axes)
 
 
-def rollout(model, projection, physical, steps, rng=None, n=None):
+def rollout(model, projection, physical, steps, rng=None, n=None, gain=1.):
     state = np.zeros((len(physical) if physical is not None else n,10))
     means, draws, states = [],[],[]
     for t in range(steps):
-        x = np.tanh(state/2)
+        x = np.tanh(gain*state/2)
         if physical is not None:
             x = np.column_stack([physical[:,t],x])
         p = rates(model,x)
