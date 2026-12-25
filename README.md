@@ -244,3 +244,13 @@ Run `work/env/bin/python experiments/unit_controls.py` after Lesson 16. [Model c
 PCs replaces the original arm channels with 24 training components. Increasing the penalty from 0.10 to 0.35 then worsened position MSE in all four blocks. Saturating inputs and adding transient features recovered some of the loss. The light dynamic variant retains both changes and restores 0.10. Its position RMSE using expected counts was 17.13 mm vs 18.24 for dynamic and 17.51 for original. Sampled columns are exact expected losses under independent Poisson counts, expressed as RMSE. The maximum expected count rose from 6.07 to 7.05. No guarantee extends beyond this session.
 
 For late reaches, the range across eight target-direction means increased from 21.81 to 24.56 Hz for unit 5101 (observed 29.11). Unit 3801 overshot the recorded range. Unit 1001's recorded peak in the bin centered 20 ms before movement is poorly captured throughout. Peaks refer to trial averages, not individual response latencies. These three units and the light penalty were selected after examining this session. Confirm on new recordings before treating the variant as superior.
+
+## Lesson 18 · When does unit 1001 respond?
+
+Run `work/env/bin/python experiments/premove.py` after verification. [20 ms bins](outputs/premove.csv)
+
+![Movement and cue alignment, unit 1001](outputs/premove.png)
+
+On 193 voluntary reaches, the last 20 ms before the dataset marker averaged 30.31 Hz, with a median within-bin mean hand speed of 37.15 mm/s. The recorded marker occurred near 50 mm/s. Treat it as a movement threshold. The go cue and target appearance are only 1–2 ms apart. Splitting trials at median cue-to-marker delay gives peaks at +250 and +310 ms from the cue, both at −10 ms from the marker. These are noisy group averages.
+
+As a sensitivity check, locate the start of the uninterrupted run above 10 mm/s ending at the marker, searching back 200 ms. It occurs a median 43 ms earlier. The preceding 40 ms still average 20.08 Hz vs 8.84 Hz from −200 to −40 ms before the cue. This definition allows earlier motion and uses processed velocity. It cannot establish when muscle activation began or isolate an internal prediction.
