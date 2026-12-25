@@ -166,3 +166,11 @@ Lesson 7 alarm rules and training folds are reused. Each method gets a threshold
 Directional takes the maximum of eight one-vs-rest logistic scores trained with bump angle labels. Accumulation averages three consecutive baseline scores. The NumPy GRU uses six overlapping causal frames (200 ms total), zero left padding, 12 hidden units and 200 AdamW updates with 64 positive and 192 negative examples per batch. Average sigmoid scores over seeds 11, 23 and 47 before calibration. These scores are not calibrated probabilities. The finite difference test checks the recurrent gradient. The architectures differ in available history, so comparisons measure whole systems.
 
 Directional recovered trials 40, 466 and 761. It caught 6/15 training examples out of fold at 135°, versus 4/15 for the GRU ensemble. Training folds informed threshold selection. Individual GRUs caught 0, 2 and 0 validation bumps at 135°. Retain all runs. The direction was selected after inspecting these same validation trials. This exploratory analysis cannot establish generalization beyond this recording.
+
+## Lesson 10 · Does detection generalize across recording time?
+
+Run `work/env/bin/python experiments/blocked.py` after verification. [Per-block results](outputs/blocked.csv).
+
+Pool the 364 labeled trials in time order into four blocks of 91. For each outer test block, rotate the other three as inner calibration folds, training on two and scoring the third. Apply the Lesson 7 budget to these inner predictions and refit on all three blocks. Each trial contributes once to outer evaluation. Training can include later blocks. This tests within-session temporal shifts, not future deployment. Earlier exploratory choices used this session, so the data are not independent confirmation.
+
+The GRU detected 138/171 bumps with 1.52 false alarms/min, slightly above budget. Directional detected 10/21 at 135° vs 1/21 for logistic, but detected 112 overall vs 115 for logistic. Accumulation detected 121 at 1.23 false alarms/min. Keep the models as comparisons pending independent data.
