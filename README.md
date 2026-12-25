@@ -186,3 +186,13 @@ Each of 65 Poisson regressions predicts expected spikes in a 40 ms bin from two 
 Use the same four outer blocks as Lesson 10. Standardize on training trials. Minimize negative log likelihood per training spike plus 0.05 times squared weight norm per unit. Fit intercepts analytically. The constant reference is each unit's training mean. Clock uses movement-aligned bin means shrunk toward that constant with ten pseudo-trials. Physical models receive no timestamps. Scores sum held-out log likelihood gains and divide by observed spikes and log(2). Higher is better. These are predictive gains, not transmission budgets.
 
 All inputs beat hand alone in each block when combined. On bump trials the combined model misses the sharp early population peak. Hand plus muscles produced a maximum expected count of 84.3 in 40 ms versus a maximum observed count of eight across the dataset. Preserve the failure for diagnosis. Do not use these models for arbitrary simulated pushes. Predictions in work/encoder.npz are held-out expected counts, not recorded spikes. Independent Poisson fits do not model shared noise.
+
+## Lesson 12 · Can the encoder capture a rapid disturbance?
+
+Run `work/env/bin/python experiments/dynamic.py` after Lesson 11. [Scores and maxima](outputs/dynamic.csv)
+
+![Average firing around movement](outputs/dynamic.png)
+
+The extreme 84.31 expected count was unit 7801 on trial 304, in the hand plus muscles variant. Its observed count was zero. An exponential link can amplify extrapolation. To limit sensitivity to correlated features, use 24 training PCs of the joint and muscle histories, keep hand and force inputs, saturate standardized inputs with tanh(z/2), and increase the penalty from 0.1 to 0.35. The regularized control bundles these choices. No output counts are clipped.
+
+The dynamic variant adds magnitudes of hand, joint and muscle velocities and planar force in each of the two preceding bins, plus magnitudes of their changes. This finite-history model has no bump flag. Its mean response on bump trials peaked at +60 ms relative to movement onset (10.28 Hz vs observed 10.98 Hz). That is a bin center, not a measured neural delay. The peak time of an average does not establish recovery on individual trials. Choices were informed by earlier failures on this session.

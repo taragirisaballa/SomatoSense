@@ -41,7 +41,7 @@ def load():
         return ids,u['id'][:],bump,features,counts
 
 
-def poisson(x,y,fit):
+def poisson(x,y,fit,penalty=.1):
     # Profile out each intercept. Normalize loss by each unit's spike count.
     train = x[fit].reshape(-1,x.shape[-1])
     z = (x-train.mean(0))/np.maximum(train.std(0),1e-9)
@@ -57,8 +57,8 @@ def poisson(x,y,fit):
         scale = eta.max(0)
         mass = np.exp(eta-scale)
         norm = mass.sum(0)
-        value = (scale+np.log(norm)).sum()-(target*w).sum()+.05*(w*w).sum()
-        return value, a.T@(mass/norm)-target+.1*w, np.log(total/norm)-scale
+        value = (scale+np.log(norm)).sum()-(target*w).sum()+penalty/2*(w*w).sum()
+        return value, a.T@(mass/norm)-target+penalty*w, np.log(total/norm)-scale
     step = .1
     value,g,bias = objective(w)
     last = w.copy()
