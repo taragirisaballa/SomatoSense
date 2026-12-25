@@ -53,3 +53,7 @@ Keep the two-frame detector frozen. The 135° deficit and sensitivity to samplin
 ## Stage 03E · Directional and temporal detectors
 
 Partial recovery at 135° costs performance elsewhere. Keep the logistic reference. Avoid further selection on the six validation examples. Next evaluate a locked protocol on independent recordings if available, or use nested blocked resampling for within-session robustness.
+
+## First neural encoder
+
+Combined state wins on average but smooths the early bump response. Audit extreme rates and compare timing and regularization in training folds before using predictions in simulation. Keep hand plus force as a compact baseline. Test replay recovery using separately fitted models and keep generated activity distinct from recorded spikes.

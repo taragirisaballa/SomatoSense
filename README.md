@@ -174,3 +174,15 @@ Run `work/env/bin/python experiments/blocked.py` after verification. [Per-block 
 Pool the 364 labeled trials in time order into four blocks of 91. For each outer test block, rotate the other three as inner calibration folds, training on two and scoring the third. Apply the Lesson 7 budget to these inner predictions and refit on all three blocks. Each trial contributes once to outer evaluation. Training can include later blocks. This tests within-session temporal shifts, not future deployment. Earlier exploratory choices used this session, so the data are not independent confirmation.
 
 The GRU detected 138/171 bumps with 1.52 false alarms/min, slightly above budget. Directional detected 10/21 at 135° vs 1/21 for logistic, but detected 112 overall vs 115 for logistic. Accumulation detected 121 at 1.23 false alarms/min. Keep the models as comparisons pending independent data.
+
+## Lesson 11 · Predicting sensory activity from arm state
+
+Run `MPLBACKEND=Agg MPLCONFIGDIR=work/mpl work/env/bin/python experiments/encoding.py`. [Scores by recording block](outputs/encoding.csv) · [Per-unit scores](outputs/encoding_units.csv)
+
+![Encoding gains and average bump response](outputs/encoding.png)
+
+Each of 65 Poisson regressions predicts expected spikes in a 40 ms bin from two preceding 40 ms averages. Hand includes XY position and velocity, force includes Fx and Fy, joints include seven angles and velocities, muscles include 39 lengths and velocities. Joint and muscle variables derive from movement tracking. The archive's filtering may involve future samples. This is offline prediction, with no claim of real-time causality.
+
+Use the same four outer blocks as Lesson 10. Standardize on training trials. Minimize negative log likelihood per training spike plus 0.05 times squared weight norm per unit. Fit intercepts analytically. The constant reference is each unit's training mean. Clock uses movement-aligned bin means shrunk toward that constant with ten pseudo-trials. Physical models receive no timestamps. Scores sum held-out log likelihood gains and divide by observed spikes and log(2). Higher is better. These are predictive gains, not transmission budgets.
+
+All inputs beat hand alone in each block when combined. On bump trials the combined model misses the sharp early population peak. Hand plus muscles produced a maximum expected count of 84.3 in 40 ms versus a maximum observed count of eight across the dataset. Preserve the failure for diagnosis. Do not use these models for arbitrary simulated pushes. Predictions in work/encoder.npz are held-out expected counts, not recorded spikes. Independent Poisson fits do not model shared noise.
