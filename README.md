@@ -264,3 +264,11 @@ Compare each 60 ms window with −120 to −60 ms before the cue. Cue uses +60 t
 At adjusted p ≤ .05 the speed10 window showed increases for 1001, 2201, 7001, 9501 and 9601 and a decrease for 3602. Unit 1001 rose 7.86 Hz (adjusted p=.0002). All five increases had consistent signs in all four blocks. At the marker 12 rose and three fell. At the cue window none passed the threshold.
 
 Predict target direction as a unit vector with fixed ridge penalty 0.1 and four held-out chronological blocks of voluntary trials. Use spike counts expressed as rates, three successive 20 ms mean velocity vectors, or both. Scores are squared error reductions against the zero vector. Speed10 scores were .097, .405 and .260 respectively. This fixed model shows no incremental gain from spikes over velocity. The unequal feature counts and shared penalty can penalize the larger model. Alignment uses later behavior and the velocity series is processed. This cannot demonstrate prospective prediction or rule out preparatory activity.
+
+## Lesson 20 · Can a recurrent encoder supply its own neural history?
+
+Run `work/env/bin/python experiments/recurrent.py` after Lesson 17. [Four-block prediction scores](outputs/recurrent.csv)
+
+At 40 ms resolution project centered counts onto ten training covariance PCs. The recurrent state averages the previous state and the latest projection equally. A bounded transformation of this state enters a Poisson regression with the same penalty as the light physical model. All trials start at zero latent state. Each outer block excludes test trials from fitting, including PCA.
+
+History uses past recorded counts alone. Hybrid adds past recorded counts to physical inputs. Recursive uses the same hybrid weights with predicted means fed back from frame one. Physical uses only measured arm variables. Unforced is a control feeding back the history model's means with neither spikes nor physical input. With identical initialization this deterministic control must generate the same trajectory for every trial within a fold. It has no cue specifying a disturbance. Scores evaluate conditional means against observed counts. Recursive mean feedback is an approximation for nonlinear dynamics. Physical inputs still use the archive's processed measurements.
