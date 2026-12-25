@@ -216,3 +216,13 @@ Run `work/env/bin/python experiments/noise_audit.py` after Lesson 13. [Error dec
 For the frozen linear readout, independent Poisson sampling adds exactly the sum of expected counts times squared decoder weights to each output's expected squared error. Averaging this quantity avoids Monte Carlo noise. Dynamic minus original position RMSE was +0.54 mm (paired 95% interval +0.25 to +0.77 mm). Mean prediction MSE rose by 26.32 mm² while sampling MSE rose by only 0.39 mm². Intervals resample 364 whole trials 5,000 times conditional on trained models and independence across trials. They omit retraining and session drift.
 
 For the dynamic model the sum of squared residuals divided by summed expected counts was 0.89 across individual units and 1.71 after summing units within each frame. Both ratios have expectation one for correctly specified independent Poisson counts. Residuals include systematic errors and unmodeled inputs. These ratios alone cannot identify neural coupling.
+
+## Lesson 15 · Which neurons fluctuate together?
+
+Run `work/env/bin/python experiments/population_noise.py` after Lesson 13. [Block metrics](outputs/population_noise.csv)
+
+![Residual and decoding comparisons](outputs/population_noise.png)
+
+Hold the dynamic encoder's expected rates fixed. In each training block combination, compute randomized Poisson CDF ranks per unit from its fitted counts. Sample the same training frame across units, jitter inside each rank interval and invert the held-out Poisson CDF. This empirical copula preserves each marginal distribution in expectation while transferring dependence. The sequence variant samples an entire training trial with a uniform circular shift. Wrapping creates an artificial transition and shifts remove event alignment. No test spikes enter generator fitting. The local population_samples.npz contains one simulated sequence draw per trial at 40 ms resolution.
+
+Each source uses 50 draws and the same real-spike decoder. Pair covariance RMSE compares mean simulated residual covariances to measured residual covariances over 2,080 distinct pairs and four blocks. It fell from 0.01887 to 0.01425 count². Lag one is the pooled, zero-intercept slope of each unit's residual on its previous bin within trials. The sequence model recovers 0.038 vs recorded 0.088. Neither variant fixes the individual dispersion mismatch or improves downstream RMSE. The training residuals can reflect encoder misspecification, and shared input can produce correlations without direct connections.

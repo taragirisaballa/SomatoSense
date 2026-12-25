@@ -61,3 +61,7 @@ Combined state wins on average but smooths the early bump response. Audit extrem
 ## Dynamic encoding and reconstruction
 
 The dynamic encoder improved held-out firing scores and average bump peak timing. Its sampled population was slightly worse for downstream reconstruction than the original all-input encoder. Retain both. Before introducing arbitrary simulated pushes, compare residual correlations and per-unit count dispersion against recordings and test whether modeling shared variability improves decoding. Keep recorded, expected and sampled traces labeled separately.
+
+## Population variability
+
+Shared residual ranks improve pair covariance and population fluctuations. Keep independent and shared generators as distinct research controls. The decoder gap mostly arises from conditional means. Next audit prediction bias by unit, time and direction before adding complexity. For temporal realism compare non-wrapping, event-conditioned latent residuals and test individual count dispersion. No independent session has been evaluated.

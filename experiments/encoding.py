@@ -41,7 +41,7 @@ def load():
         return ids,u['id'][:],bump,features,counts
 
 
-def poisson(x,y,fit,penalty=.1):
+def poisson(x,y,fit,penalty=.1,return_train=False):
     # Profile out each intercept. Normalize loss by each unit's spike count.
     train = x[fit].reshape(-1,x.shape[-1])
     z = (x-train.mean(0))/np.maximum(train.std(0),1e-9)
@@ -78,7 +78,7 @@ def poisson(x,y,fit,penalty=.1):
             step *= .5
     print(abs(g).max(),flush=True)
     assert abs(g).max() < 1e-4
-    return np.exp(z[~fit]@w+bias)
+    return np.exp(z[fit if return_train else ~fit]@w+bias)
 
 
 def main():
