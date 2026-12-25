@@ -282,3 +282,11 @@ Run `work/env/bin/python experiments/free_run.py` after Lesson 20. [Replay compa
 For 50 draws per held-out trial, sample Poisson counts and use them to update the ten-dimensional state. No recorded spikes enter generation. Recursive still receives physical history, while unforced uses the history-only model. Recorded and generated counts are decoded with identical training-only weights. Residual slopes use the physical-only mean as reference. The local free_run.npz contains one recursive draw per trial and pre-update states. PCA bases differ between blocks.
 
 A separate 128-run per fold stress test extends unforced generation to 250 bins (10 seconds), far beyond the 320 ms training windows. Full feedback drifted, reaching 67.23 expected spikes per bin. After seeing this failure we halved the latent input before tanh without refitting. This reduced the maximum to 2.65 in unforced stress tests. In physically driven 320 ms replay, maxima changed from 9.46 to 7.04. Damping also weakened temporal persistence. No guarantee of long-run biological realism follows from bounded rates.
+
+## Lesson 22 · Can a generator learn to recover from its own activity?
+
+Run `work/env/bin/python experiments/stability.py` after Lesson 21 with the saved state files. [Per-fold stress tests](outputs/stability.csv)
+
+Isolate the history-only generator. Keep the original block-specific training PCA basis for all variants. Generated history refits the readout once using training states updated with a frozen model draw instead of recorded counts on 50% of transitions. State bound projects the recurrent state onto a ball with radius equal to the training 99th percentile norm. Long history extends training from 320 to 920 ms by adding earlier movement preparation and hold. It changes the mix of task phases. The script checks trial and observation boundaries and reproduces the original last eight bins exactly.
+
+Each fold starts 128 simulations from zero with no physical or neural inputs for 250 steps. Start and end rates average the first 320 ms and last second. Flag a trajectory if any unit's expected count exceeds eight in 40 ms. Eight is an empirical screen based on the recorded short windows, not a physiological limit. Reaching a bound on state norm does not bound expected counts at eight.
