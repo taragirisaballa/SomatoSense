@@ -10,7 +10,7 @@ def normalize(x,fit):
     return (x-a.mean((0,1)))/np.maximum(a.std((0,1)),1e-9)
 
 
-def design(f,fit):
+def design(f,fit,saturate=True):
     # Project correlated joint and muscle channels onto training PCs.
     arm = normalize(np.dstack([f['j'],f['m']]),fit)
     rows = arm[fit].reshape(-1,arm.shape[-1])
@@ -27,7 +27,10 @@ def design(f,fit):
         vel = np.split(f[key],2,axis=2)[1]
         old,new = np.split(vel,2,axis=2)
         extra.extend(np.linalg.norm(a,axis=2) for a in (old,new,new-old))
-    return [np.tanh(normalize(x,fit)/2) for x in (base,np.dstack([base,*extra]))]
+    designs = (base,np.dstack([base,*extra]))
+    if not saturate:
+        return designs
+    return [np.tanh(normalize(x,fit)/2) for x in designs]
 
 
 def main():

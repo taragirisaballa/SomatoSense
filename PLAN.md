@@ -65,3 +65,7 @@ The dynamic encoder improved held-out firing scores and average bump peak timing
 ## Population variability
 
 Shared residual ranks improve pair covariance and population fluctuations. Keep independent and shared generators as distinct research controls. The decoder gap mostly arises from conditional means. Next audit prediction bias by unit, time and direction before adding complexity. For temporal realism compare non-wrapping, event-conditioned latent residuals and test individual count dispersion. No independent session has been evaluated.
+
+## Unit-level audit
+
+Excess shrinkage is a contributor to lost movement information. Keep the light dynamic model as a candidate. Investigate pre-movement activity with cue-aligned timing controls, baseline hand and muscle state, and past spikes. Separate what an arm-only simulator can predict from what requires real neural history. Unit 1001 is a discovery example, not an independent test.

@@ -234,3 +234,13 @@ Run `work/env/bin/python experiments/unit_audit.py` after Lesson 13. [Position](
 Each unit table includes held-out firing scores in bits/spike and two different decoder measurements. Ablation replaces one recorded unit across three lags with training means. Positive MSE change means this fixed decoder depended on that unit. For expected counts, multiply each unit's change in decoded vector by the sum of the original and dynamic error vectors using a dot product. These signed contributions sum exactly to the change in squared error, checked on every frame. This splits interactions symmetrically and does not identify biological causes. Sampling variance is excluded.
 
 Units 1001, 3801 and 5101 contributed positively to the position and velocity loss in every block. Unit 5101 improved from 0.229 to 0.323 bits/spike. The largest average reach position loss appeared at +239 ms. The regularized control increased pooled position MSE by 31.10 mm² and adding transient features recovered 4.78 mm². These exploratory rankings reuse the same recording.
+
+## Lesson 17 · How much shrinkage is too much?
+
+Run `work/env/bin/python experiments/unit_controls.py` after Lesson 16. [Model comparisons](outputs/unit_controls.csv) · [Firing profiles](outputs/unit_tuning.csv)
+
+![Three units across time and reach direction](outputs/unit_tuning.png)
+
+PCs replaces the original arm channels with 24 training components. Increasing the penalty from 0.10 to 0.35 then worsened position MSE in all four blocks. Saturating inputs and adding transient features recovered some of the loss. The light dynamic variant retains both changes and restores 0.10. Its position RMSE using expected counts was 17.13 mm vs 18.24 for dynamic and 17.51 for original. Sampled columns are exact expected losses under independent Poisson counts, expressed as RMSE. The maximum expected count rose from 6.07 to 7.05. No guarantee extends beyond this session.
+
+For late reaches, the range across eight target-direction means increased from 21.81 to 24.56 Hz for unit 5101 (observed 29.11). Unit 3801 overshot the recorded range. Unit 1001's recorded peak in the bin centered 20 ms before movement is poorly captured throughout. Peaks refer to trial averages, not individual response latencies. These three units and the light penalty were selected after examining this session. Confirm on new recordings before treating the variant as superior.
