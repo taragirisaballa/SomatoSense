@@ -57,3 +57,7 @@ Partial recovery at 135° costs performance elsewhere. Keep the logistic referen
 ## First neural encoder
 
 Combined state wins on average but smooths the early bump response. Audit extreme rates and compare timing and regularization in training folds before using predictions in simulation. Keep hand plus force as a compact baseline. Test replay recovery using separately fitted models and keep generated activity distinct from recorded spikes.
+
+## Dynamic encoding and reconstruction
+
+The dynamic encoder improved held-out firing scores and average bump peak timing. Its sampled population was slightly worse for downstream reconstruction than the original all-input encoder. Retain both. Before introducing arbitrary simulated pushes, compare residual correlations and per-unit count dispersion against recordings and test whether modeling shared variability improves decoding. Keep recorded, expected and sampled traces labeled separately.

@@ -196,3 +196,15 @@ Run `work/env/bin/python experiments/dynamic.py` after Lesson 11. [Scores and ma
 The extreme 84.31 expected count was unit 7801 on trial 304, in the hand plus muscles variant. Its observed count was zero. An exponential link can amplify extrapolation. To limit sensitivity to correlated features, use 24 training PCs of the joint and muscle histories, keep hand and force inputs, saturate standardized inputs with tanh(z/2), and increase the penalty from 0.1 to 0.35. The regularized control bundles these choices. No output counts are clipped.
 
 The dynamic variant adds magnitudes of hand, joint and muscle velocities and planar force in each of the two preceding bins, plus magnitudes of their changes. This finite-history model has no bump flag. Its mean response on bump trials peaked at +60 ms relative to movement onset (10.28 Hz vs observed 10.98 Hz). That is a bin center, not a measured neural delay. The peak time of an average does not establish recovery on individual trials. Choices were informed by earlier failures on this session.
+
+## Lesson 13 · What survives a neural round trip?
+
+Run `work/env/bin/python experiments/roundtrip.py` after Lesson 12. [Vector RMSE by condition](outputs/roundtrip.csv)
+
+![Trial 800 measured and reconstructed traces](outputs/roundtrip.png)
+
+For each block train one ridge decoder on real spikes from the other three blocks. Inputs are three consecutive 40 ms counts per unit standardized using training data. Predict planar hand position, velocity and interaction force at the last millisecond of each window (+39 to +239 ms in 40 ms steps). Reuse identical weights for recorded counts, expected counts and independent Poisson draws. Both models exclude the test block and share training trials. No generated counts train the decoder.
+
+Mean uses training target means. Shuffled permutes dynamic expected trajectories within block and condition. Average squared errors across 50 shuffles or Poisson draws before taking square roots. Local work/roundtrip.npz contains mean trajectories for stochastic sources. Smooth expected counts remove variability and use physical state as input, so lower reconstruction error cannot establish biological superiority. Different time windows and splits preclude direct comparison with Stage 01.
+
+Dynamic sampled position RMSE was 24.90 mm vs 22.46 with real spikes and 36.20 for the mean. Dynamic sampled force error was 1.30 N vs 1.10 for real spikes. Trial 800 illustrates suppressed early force and velocity. The first point already follows the bump. This offline test cannot demonstrate closed-loop control or perception.
