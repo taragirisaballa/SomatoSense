@@ -85,3 +85,7 @@ The exploratory 90th percentile state bound retained most of the original autono
 ## Physical replay and arm prototype
 
 Bounded driven replay preserves the overall bump peak but still exceeds the empirical count screen and peaks late at 135°. Keep the planar simulation independent. Next train a reduced hand-only encoder on recordings and validate coordinate conventions, workspaces, velocity and load ranges before connecting simulated motion. Use an explicit out-of-range indicator. Keep passive recovery distinct from neural feedback control.
+
+## First end-to-end hand twin
+
+Keep the standalone educational prototype in simulation/twin.html. The browser uses a validated reduced hand-only encoder and a real-spike decoder. Do not substitute missing joint or muscle channels. Compare supported trajectory segments with experimental paths and quantify onset lag before extending to recurrent simulation. Keep the eventual product frontend separate.

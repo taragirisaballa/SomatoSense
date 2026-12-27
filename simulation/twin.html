@@ -1,0 +1,157 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>SomatoSense · Sensory twin</title>
+<style>
+body{background:#0a151c;color:#edf5f4;font:16px system-ui;max-width:1100px;margin:4vh auto;padding:0 18px}
+small{color:#89cfc2;letter-spacing:2px}h1{font-weight:500;margin:8px 0}
+main{display:grid;grid-template-columns:2fr 1fr;gap:24px}
+canvas{width:100%;background:#10232e;border-radius:18px;touch-action:none;cursor:crosshair}
+aside{display:grid;align-content:start;gap:14px}button,select{padding:12px;border:0;background:#233e4b;color:white;font:inherit;border-radius:8px;cursor:pointer}
+input{accent-color:#5cdec6;width:100%}#pulse{background:#6be0c5;color:#10232e}
+output{white-space:pre;font:15px/1.8 monospace}p{color:#acc2cc;line-height:1.5}
+@media(max-width:700px){main{display:block}}
+</style>
+<small>SOMATOSENSE　 /　 SIMULATION 02</small><h1>Sensory twin</h1>
+<p><b style="color:#76e5ce">Teal · simulated</b>　<b style="color:#caa4ff">Violet · neural estimate</b>　 Simulated counts only.<br>Drag across the grid to pull the hand toward the pointer. Release to watch it return. The orange arrow shows applied force.</p>
+<main><div><canvas id="scene" width="640" height="600"></canvas>
+<label><input style="width:auto" type="checkbox" id="reveal" checked> Reveal simulated arm</label>
+<small>　HAND DISPLACEMENT · LAST 2 S</small>
+<canvas id="trace" width="640" height="115"></canvas></div>
+<aside><select id="mode"><option value="mean">Expected counts · smooth</option><option value="sample">Sample spikes · seed 42</option></select>
+<div id="status" role="status"></div><canvas id="units" width="390" height="84"></canvas>
+<small>65 MODEL UNITS · 40 MS BINS</small><small>100 MS FORCE PULSE</small>
+<select id="angle" aria-label="Force direction"></select>
+<label>Magnitude　<b id="level">3 N</b><input type="range" id="strength" min="1" max="8" value="3"></label>
+<button id="pulse">Replay bump · ¼ speed</button>
+<output id="info"></output>
+<button id="pause">Pause</button><button id="reset">Reset</button><button id="save">Export motion and estimates</button>
+</aside></main>
+<p>Horizontal two-link simulation · grid spacing 50 mm · 0° right, 90° up. A spring and damper at each joint return the arm to rest. All motion is simulated. The decoder estimates the hand only. Elbow geometry is illustrative. A distance check pauses estimates for unfamiliar motion. Matching a recorded window does not validate a simulated neural response. The model uses hand motion alone, without force inputs. Displayed error compares the two hands at the latest decoder frame.</p>
+<script src="model.js"></script><script src="twin.js"></script><script src="arm.js"></script><script>
+const $=id=>document.getElementById(id),c=$('scene'),g=c.getContext('2d')
+for(let a=0;a<360;a+=45)$('angle').add(new Option(a+'°',a))
+$('strength').oninput=()=>$('level').textContent=$('strength').value+' N'
+let twin,result,error,slow,stamp
+let s,t,force,pointer,rows,peak,paused,remaining,push,trail,prev=performance.now(),carry=0
+const home=Arm.pose(Arm.rest)
+function reset(){
+ slow=false;stamp=null;result=null;error=null
+ twin=typeof MODEL==='undefined'?null:new Twin(MODEL,$('mode').value==='sample')
+ $('status').textContent=twin?'Collecting spike history…':'Generate model.js with experiments/twin.py'
+ $('units').getContext('2d').clearRect(0,0,390,84)
+ s=Arm.rest.slice();t=peak=remaining=carry=0;force=[0,0];pointer=null;rows=[];trail=[];paused=false
+ $('pause').textContent='Pause'
+}
+reset()
+$('reset').onclick=reset
+$('mode').onchange=reset
+$('angle').value='135'
+$('pulse').onclick=()=>{
+ reset()
+ slow=true
+ for(let i=0;i<200;i++)tick()
+ const a=$('angle').value*Math.PI/180,n=+$('strength').value
+ push=[n*Math.cos(a),n*Math.sin(a)];remaining=100
+}
+$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'Resume':'Pause'}
+function drag(e){
+ const r=c.getBoundingClientRect()
+ pointer=[((e.clientX-r.left)*640/r.width-220)/900,(525-(e.clientY-r.top)*600/r.height)/900]
+}
+c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);remaining=0;drag(e)}
+c.onpointermove=e=>{if(c.hasPointerCapture(e.pointerId))drag(e)}
+c.onlostpointercapture=()=>pointer=null
+function observe(p){
+ const r=twin?.tick(p,home)
+ if(!r)return
+ result=r;stamp=t;error=null
+ const bars=$('units').getContext('2d')
+ bars.clearRect(0,0,390,84)
+ bars.fillStyle='#caa4ff'
+ if(r.counts)r.counts.forEach((v,i)=>bars.fillRect(i*6,83,4,-Math.min(82,v*18)))
+ if(r.xy)error=Math.hypot(r.xy[0]-1000*(p.x-home.x),r.xy[1]-1000*(p.y-home.y))
+ $('status').style.color=r.rates?'#caa4ff':'#ffae69'
+ $('status').textContent=!r.rates?'Outside recorded range · estimate paused':r.xy?'Hand error  '+error.toFixed(1)+' mm':'Collecting spike history…'
+}
+function tick(){
+ const p=Arm.pose(s)
+ force=remaining>0?push:[0,0]
+ if(remaining>0)remaining--
+ if(pointer){
+  const diff=[pointer[0]-p.x,pointer[1]-p.y]
+  force=diff.map(x=>x*Math.min(100,10/Math.max(1e-8,Math.hypot(...diff))))
+ }
+ observe(p)
+ if(t%10===0){
+  rows.push([t,...s,p.x,p.y,p.vx,p.vy,...force,stamp,...(result?.xy||[null,null]),error,result?.ratio])
+  if(rows.length>1000)rows.shift()
+  trail.push([p.x,p.y]);if(trail.length>100)trail.shift()
+ }
+ s=Arm.step(s,force);t++
+ const q=Arm.pose(s)
+ peak=Math.max(peak,1000*Math.hypot(q.x-home.x,q.y-home.y))
+}
+$('save').onclick=()=>{
+ const blob=new Blob(['ms,shoulder_rad,elbow_rad,shoulder_rad_s,elbow_rad_s,x_m,y_m,vx_m_s,vy_m_s,fx_N,fy_N,estimate_sample_ms,estimate_dx_mm,estimate_dy_mm,error_mm,distance_ratio\n'+rows.map(r=>r.join(',')).join('\n')])
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='simulated_arm.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+function line(a,b,color,w,ctx=g){
+ ctx.strokeStyle=color;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.stroke()
+}
+function chart(){
+ const ctx=$('trace').getContext('2d')
+ ctx.clearRect(0,0,640,115)
+ const data=rows.slice(-200)
+ const scale=Math.max(30,...data.map(r=>Math.max(1000*Math.hypot(r[5]-home.x,r[6]-home.y),Math.hypot(r[12],r[13]))))
+ ctx.fillStyle='#acc2cc';ctx.font='14px system-ui'
+ ctx.fillText(Math.ceil(scale)+' mm',6,18)
+ for(let i=1;i<data.length;i++){
+  const point=(j,est)=>{
+   const r=data[j]
+   return [65+j*2.85,108-98*(est?Math.hypot(r[12],r[13]):1000*Math.hypot(r[5]-home.x,r[6]-home.y))/scale]
+  }
+  if($('reveal').checked)line(point(i-1,false),point(i,false),'#76e5ce',2,ctx)
+  if(data[i-1][12]!=null&&data[i][12]!=null)line(point(i-1,true),point(i,true),'#caa4ff',2,ctx)
+ }
+}
+function frame(now){
+ if(!paused)carry+=Math.min(50,now-prev)*(slow?.25:1)
+ prev=now
+ while(carry>=1){tick();carry--}
+ g.clearRect(0,0,640,600)
+ for(let i=-12;i<13;i++){
+  line([220+i*45,0],[220+i*45,600],'#1c3441',1)
+  line([0,525+i*45],[640,525+i*45],'#1c3441',1)
+ }
+ const xy=(x,y)=>[220+900*x,525-900*y],p=Arm.pose(s),e=xy(p.ex,p.ey),h=xy(p.x,p.y)
+ g.lineCap='round'
+ chart()
+ if($('reveal').checked){
+ line([220,525],e,'#628ba3',28);line(e,h,'#88cdd0',20)
+ for(const v of [[220,525],e,h]){
+  g.beginPath();g.arc(...v,16,0,7);g.fillStyle='#0a151c';g.fill();g.strokeStyle='#a4ebdd';g.lineWidth=4;g.stroke()
+ }
+ trail.forEach((v,i)=>{if(i)line(xy(...trail[i-1]),xy(...v),'#6be0c5',3)})
+ }
+ if(result?.xy){
+  const x=home.x+result.xy[0]/1000,y=home.y+result.xy[1]/1000
+  const cos=(x*x+y*y-.30**2-.28**2)/(2*.30*.28)
+  const hand=xy(x,y)
+  if(Math.abs(cos)<=1){
+   const b=Math.acos(cos),a=Math.atan2(y,x)-Math.atan2(.28*Math.sin(b),.30+.28*Math.cos(b))
+   const elbow=xy(.30*Math.cos(a),.30*Math.sin(a))
+   g.setLineDash([9,6])
+   line([220,525],elbow,'#caa4ff',4);line(elbow,hand,'#caa4ff',4)
+   g.setLineDash([])
+  }
+  g.beginPath();g.arc(...hand,9,0,Math.PI*2);g.strokeStyle='#caa4ff';g.lineWidth=4;g.stroke()
+ }
+ if($('reveal').checked&&Math.hypot(...force)>.05){
+  const tip=[h[0]+15*force[0],h[1]-15*force[1]],a=Math.atan2(-force[1],force[0])
+  line(h,tip,'#ffae69',4)
+  for(const d of [-.5,.5])line(tip,[tip[0]-12*Math.cos(a+d),tip[1]-12*Math.sin(a+d)],'#ffae69',4)
+ }
+ $('info').textContent='Time     '+(t/1000).toFixed(2)+' s\nForce    '+Math.hypot(...force).toFixed(2)+' N\nSpeed    '+(1000*Math.hypot(p.vx,p.vy)).toFixed(1)+' mm/s\nPeak Δ   '+peak.toFixed(1)+' mm'
+ requestAnimationFrame(frame)
+}
+requestAnimationFrame(frame)
+</script>
