@@ -300,3 +300,11 @@ Run `MPLBACKEND=Agg work/env/bin/python experiments/realism.py` after Lesson 22.
 Five additional seeds per fold each generate 91 independent ten-second trajectories. Compare the first eight bins to 91 held-out trials per fold. Center each unit by its across-trial mean at each time, then pool lagged count products and normalize by the two vector norms. This differs from the physical-model residual slope in Lesson 21. Trial-varying movement and direction contribute to recorded correlations. No matched ten-second recording is assumed. Last-window columns describe simulations only.
 
 The 99th percentile state bound preserved adjacent-bin correlation but flagged 76/1820 runs. Generated-history training flagged none but reduced correlation from 0.112 to 0.076. After seeing this trade-off we tested the 90th percentile of training state norms on the same seeds. It flagged none and retained 0.106 correlation, versus 0.199 measured. Mean rates moved from 8.38 to 8.61 Hz. This exploratory result does not establish universal stability. The generated-history intervention uses one fitted training realization per block. Seed repeats vary simulation noise only.
+
+## Lesson 24 · Does the bound suppress recorded disturbances?
+
+Run `work/env/bin/python experiments/driven.py` after Lessons 13 and 20. [Results by condition and direction](outputs/driven.csv)
+
+Use the same four held-out blocks and frozen hybrid weights. Feed measured physical features plus generated neural history for 320 ms, starting at zero. Compare 50 draws per trial with and without the training 90th percentile latent norm constraint. The clipping fraction counts the seven state updates that affect subsequent predictions. High force denotes the top quartile of peak planar interaction magnitude among bumps at the six decoder timestamps. Times refer to movement onset.
+
+The constraint preserved the high-force mean peak (11.00 vs 10.99 Hz, measured 11.28). Overall position RMSE shifted from 25.14 to 25.17 mm. The largest expected count was 8.58 vs 10.68. At 135° both models peaked at +60 ms vs measured +20 ms. These are short offline replays with processed inputs. Neither long-term driven stability nor response to arbitrary forces follows.
