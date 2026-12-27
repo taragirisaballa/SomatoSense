@@ -81,3 +81,7 @@ Prior recorded activity improves conditional prediction across blocks. Recursive
 ## Stability comparison
 
 The exploratory 90th percentile state bound retained most of the original autonomous model's short-lag persistence without flagged bursts. It still underrepresents population fluctuations and longer lags. Validate the bound in physically driven replay, checking whether genuine high-amplitude responses are suppressed, before adopting it for the interactive arm.
+
+## Physical replay and arm prototype
+
+Bounded driven replay preserves the overall bump peak but still exceeds the empirical count screen and peaks late at 135°. Keep the planar simulation independent. Next train a reduced hand-only encoder on recordings and validate coordinate conventions, workspaces, velocity and load ranges before connecting simulated motion. Use an explicit out-of-range indicator. Keep passive recovery distinct from neural feedback control.
