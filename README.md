@@ -316,3 +316,11 @@ Open [simulation/index.html](simulation/index.html) locally in a browser. It run
 This research prototype models two uniform rods (0.30 and 0.28 m, 1.5 and 1 kg) in a horizontal plane, with shoulder angle measured counterclockwise from +X and relative elbow flexion. Rest angles are 30° and 90°. The coupled rigid-body equations include velocity-dependent forces and hand force mapped through the transposed Jacobian. A passive spring and damper at each joint restore posture. Fixed 1 ms fourth-order Runge–Kutta steps hold force constant within each step. Mouse drag uses a 100 N/m spring capped at 10 N. There are no anatomical stops, muscle actuators or neural corrections. Parameters are illustrative and uncalibrated.
 
 Run `node simulation/check.js` to check equilibrium, work direction, free energy conservation, rod length and recovery for eight pulse directions. The simulated hand coordinates are shoulder-relative and applied force differs from measured handle interaction. The seven joint channels and 39 muscle channels required by the full encoder are unavailable. No neural response is synthesized here.
+
+## Lesson 25 · Reduced twin validation
+
+Run `work/env/bin/python experiments/twin.py` after verifying the NWB file. [Validation by recording block](outputs/twin.csv). The generated simulation/model.js contains local reference windows and stays out of Git.
+
+Each fold fits a Poisson encoder on two preceding 40 ms means of planar position and velocity, speed magnitudes and velocity change. Input saturation and scaling use training data. No force, muscle, joint or task label is supplied. A ridge readout trained solely on real counts estimates position from three bins. Sampled RMSE includes exact independent Poisson variance. Smooth expectations remove count noise. These are reconstruction tests on processed recordings, not sensory restoration.
+
+The distance screen compares eight standardized position and velocity values to the nearest training window. Its cutoff is the 99th percentile of training distances excluding the query trial. Across 2,912 held-out frames 1.34% exceeded it. After evaluation the local demonstration refits on all trials. Its reference origin is mean hand position from −120 to −80 ms.

@@ -7,7 +7,7 @@ from encoding import blocks, OUT
 
 def readout(y,truth,fit):
     a = history(y[fit]).reshape(-1,195)
-    b = truth[fit].reshape(-1,6)
+    b = truth[fit].reshape(-1,truth.shape[-1])
     sd = a.std(0)
     sd[sd==0] = 1
     z = (a-a.mean(0))/sd
