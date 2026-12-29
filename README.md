@@ -336,3 +336,22 @@ Run `node simulation/check_twin.js` from the repository root after exporting mod
 ## Lesson 26 · Recurrent hand-only simulation
 
 Regenerate model.js with Lesson 25 and run `node simulation/check_twin.js`. [Recurrent validation](outputs/twin_recurrent.csv). The same reduced features are augmented with ten training PCs of recent counts, using the 90th percentile training state bound. Train with observed history, then feed predicted means back from a zero initial state. Position error increased in all four blocks. The browser checks parity with a Python sequence and clears the latent state after unsupported inputs.
+
+## Simulation 03 · Closed-loop recovery
+
+Open the same twin after regenerating model.js. Switch passive return to decoded or true hand feedback. Replay a pulse with expected counts and sampled counts. Changing modes resets the simulation. CSV exports separate external and corrective forces.
+
+Run `node simulation/benchmark.js` from the root. [All 600 runs](outputs/control.csv) include 400 ms of warmup, 100 ms pulses at 1, 3 and 5 N across eight directions and a zero-force control per configuration and seed. Sampled runs use seeds 42–51. Every 40 ms the controller opposes hand displacement with 0.03 N/mm capped at 1.5 N starting on the following millisecond. A missing estimate disables decoded correction. Joint springs and damping remain active throughout.
+
+Mean per-run RMS distance from rest in mm, excluding warmup and pulse. Recovery covers 900 ms after release. Rest uses the equivalent window without a pulse.
+
+| Feedback | Recovery | Final 200 ms | Rest |
+|---|---:|---:|---:|
+| Passive | 5.37 | 0.04 | 0 |
+| True position | 4.44 | 0.03 | 0 |
+| Direct expected | 4.90 | 0.27 | 0.26 |
+| Recurrent expected | 5.06 | 0.82 | 0.73 |
+| Direct sampled | 5.81 | 2.53 | 2.73 |
+| Recurrent sampled | 6.13 | 3.14 | 3.05 |
+
+Even expected counts trade faster early return for larger residual offsets. With independent Poisson sampling the controller moves a resting arm and worsens average recovery. This tests one fixed gain and simulated observation process. Seeds repeat the same scenarios. The simulation uses the all-trial fit and cannot establish biological control or perception.

@@ -89,3 +89,7 @@ Bounded driven replay preserves the overall bump peak but still exceeds the empi
 ## First end-to-end hand twin
 
 Keep the standalone educational prototype in simulation/twin.html. The browser uses a validated reduced hand-only encoder and a real-spike decoder. Do not substitute missing joint or muscle channels. Compare supported trajectory segments with experimental paths and quantify onset lag before extending to recurrent simulation. Keep the eventual product frontend separate.
+
+## Closed-loop experiment
+
+Keep direct encoding and passive mechanics as defaults. Recurrence increased held-out hand error across all four blocks. Sampled feedback worsened simulated recovery even with bounded commands. Next compare raw decoding with causal filtering. Select settings on training trials only, measure onset delay and error on held-out recordings, and reserve fresh simulation directions and seeds for testing recovery and unwanted motion at rest. Trajectory-level correspondence to recordings remains open.

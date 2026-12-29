@@ -11,12 +11,15 @@ output{white-space:pre;font:15px/1.8 monospace}p{color:#acc2cc;line-height:1.5}
 @media(max-width:700px){main{display:block}}
 </style>
 <small>SOMATOSENSE　 /　 SIMULATION 02</small><h1>Sensory twin</h1>
-<p><b style="color:#76e5ce">Teal · simulated</b>　<b style="color:#caa4ff">Violet · neural estimate</b>　 Simulated counts only.<br>Drag across the grid to pull the hand toward the pointer. Release to watch it return. The orange arrow shows applied force.</p>
+<p><b style="color:#76e5ce">Teal · simulated</b>　<b style="color:#caa4ff">Violet · neural estimate</b>　 Simulated counts only.<br>Drag across the grid to pull the hand toward the pointer. Release to watch it return. The orange arrow shows external force. Feedback adds a correction every 40 ms. Missing estimates disable decoded feedback.</p>
 <main><div><canvas id="scene" width="640" height="600"></canvas>
 <label><input style="width:auto" type="checkbox" id="reveal" checked> Reveal simulated arm</label>
 <small>　HAND DISPLACEMENT · LAST 2 S</small>
 <canvas id="trace" width="640" height="115"></canvas></div>
-<aside><select id="mode"><option value="mean">Expected counts · smooth</option><option value="sample">Sample spikes · seed 42</option></select>
+<aside>
+<select id="encoder" aria-label="Encoder"><option>Direct encoder</option><option value="recurrent">Recurrent encoder</option></select>
+<select id="control" aria-label="Feedback"><option value="passive">Passive return</option><option value="decoded">Decoded hand feedback</option><option value="truth">True hand feedback</option></select>
+<select id="mode"><option value="mean">Expected counts · smooth</option><option value="sample">Sample spikes · seed 42</option></select>
 <div id="status" role="status"></div><canvas id="units" width="390" height="84"></canvas>
 <small>65 MODEL UNITS · 40 MS BINS</small><small>100 MS FORCE PULSE</small>
 <select id="angle" aria-label="Force direction"></select>
@@ -26,16 +29,16 @@ output{white-space:pre;font:15px/1.8 monospace}p{color:#acc2cc;line-height:1.5}
 <button id="pause">Pause</button><button id="reset">Reset</button><button id="save">Export motion and estimates</button>
 </aside></main>
 <p>Horizontal two-link simulation · grid spacing 50 mm · 0° right, 90° up. A spring and damper at each joint return the arm to rest. All motion is simulated. The decoder estimates the hand only. Elbow geometry is illustrative. A distance check pauses estimates for unfamiliar motion. Matching a recorded window does not validate a simulated neural response. The model uses hand motion alone, without force inputs. Displayed error compares the two hands at the latest decoder frame.</p>
-<script src="model.js"></script><script src="twin.js"></script><script src="arm.js"></script><script>
+<script src="model.js"></script><script src="twin.js"></script><script src="control.js"></script><script src="arm.js"></script><script>
 const $=id=>document.getElementById(id),c=$('scene'),g=c.getContext('2d')
 for(let a=0;a<360;a+=45)$('angle').add(new Option(a+'°',a))
 $('strength').oninput=()=>$('level').textContent=$('strength').value+' N'
 let twin,result,error,slow,stamp
-let s,t,force,pointer,rows,peak,paused,remaining,push,trail,prev=performance.now(),carry=0
+let command,s,t,force,pointer,rows,peak,paused,remaining,push,trail,prev=performance.now(),carry=0
 const home=Arm.pose(Arm.rest)
 function reset(){
- slow=false;stamp=null;result=null;error=null
- twin=typeof MODEL==='undefined'?null:new Twin(MODEL,$('mode').value==='sample')
+ command=[0,0];slow=false;stamp=null;result=null;error=null
+ twin=typeof MODEL==='undefined'?null:new Twin(MODEL,$('mode').value==='sample',$('encoder').value==='recurrent')
  $('status').textContent=twin?'Collecting spike history…':'Generate model.js with experiments/twin.py'
  $('units').getContext('2d').clearRect(0,0,390,84)
  s=Arm.rest.slice();t=peak=remaining=carry=0;force=[0,0];pointer=null;rows=[];trail=[];paused=false
@@ -43,12 +46,12 @@ function reset(){
 }
 reset()
 $('reset').onclick=reset
-$('mode').onchange=reset
+$('encoder').onchange=$('control').onchange=$('mode').onchange=reset
 $('angle').value='135'
 $('pulse').onclick=()=>{
  reset()
  slow=true
- for(let i=0;i<200;i++)tick()
+ for(let i=0;i<400;i++)tick()
  const a=$('angle').value*Math.PI/180,n=+$('strength').value
  push=[n*Math.cos(a),n*Math.sin(a)];remaining=100
 }
@@ -63,6 +66,8 @@ c.onlostpointercapture=()=>pointer=null
 function observe(p){
  const r=twin?.tick(p,home)
  if(!r)return
+ const mode=$('control').value
+ command=correction(mode==='truth'?[1000*(p.x-home.x),1000*(p.y-home.y)]:mode==='decoded'?r.xy:null)
  result=r;stamp=t;error=null
  const bars=$('units').getContext('2d')
  bars.clearRect(0,0,390,84)
@@ -80,18 +85,19 @@ function tick(){
   const diff=[pointer[0]-p.x,pointer[1]-p.y]
   force=diff.map(x=>x*Math.min(100,10/Math.max(1e-8,Math.hypot(...diff))))
  }
+ const applied=command
  observe(p)
  if(t%10===0){
-  rows.push([t,...s,p.x,p.y,p.vx,p.vy,...force,stamp,...(result?.xy||[null,null]),error,result?.ratio])
+  rows.push([t,...s,p.x,p.y,p.vx,p.vy,...force,stamp,...(result?.xy||[null,null]),error,result?.ratio,...applied])
   if(rows.length>1000)rows.shift()
   trail.push([p.x,p.y]);if(trail.length>100)trail.shift()
  }
- s=Arm.step(s,force);t++
+ s=Arm.step(s,force.map((x,i)=>x+applied[i]));t++
  const q=Arm.pose(s)
  peak=Math.max(peak,1000*Math.hypot(q.x-home.x,q.y-home.y))
 }
 $('save').onclick=()=>{
- const blob=new Blob(['ms,shoulder_rad,elbow_rad,shoulder_rad_s,elbow_rad_s,x_m,y_m,vx_m_s,vy_m_s,fx_N,fy_N,estimate_sample_ms,estimate_dx_mm,estimate_dy_mm,error_mm,distance_ratio\n'+rows.map(r=>r.join(',')).join('\n')])
+ const blob=new Blob(['ms,shoulder_rad,elbow_rad,shoulder_rad_s,elbow_rad_s,x_m,y_m,vx_m_s,vy_m_s,fx_N,fy_N,estimate_sample_ms,estimate_dx_mm,estimate_dy_mm,error_mm,distance_ratio,control_x_N,control_y_N\n'+rows.map(r=>r.join(',')).join('\n')])
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='simulated_arm.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
 function line(a,b,color,w,ctx=g){
@@ -150,7 +156,7 @@ function frame(now){
   line(h,tip,'#ffae69',4)
   for(const d of [-.5,.5])line(tip,[tip[0]-12*Math.cos(a+d),tip[1]-12*Math.sin(a+d)],'#ffae69',4)
  }
- $('info').textContent='Time     '+(t/1000).toFixed(2)+' s\nForce    '+Math.hypot(...force).toFixed(2)+' N\nSpeed    '+(1000*Math.hypot(p.vx,p.vy)).toFixed(1)+' mm/s\nPeak Δ   '+peak.toFixed(1)+' mm'
+ $('info').textContent='Time     '+(t/1000).toFixed(2)+' s\nForce    '+Math.hypot(...force).toFixed(2)+' N\nControl  '+Math.hypot(...command).toFixed(2)+' N\nSpeed    '+(1000*Math.hypot(p.vx,p.vy)).toFixed(1)+' mm/s\nPeak Δ   '+peak.toFixed(1)+' mm'
  requestAnimationFrame(frame)
 }
 requestAnimationFrame(frame)
