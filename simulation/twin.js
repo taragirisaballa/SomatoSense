@@ -1,7 +1,9 @@
 // Physical samples in metres and m/s. Predictions in mm from simulated rest.
 class Twin {
-  constructor(model, sampled=false) {
+  constructor(model, sampled=false,recurrent=false) {
     this.model=model
+    this.recurrent=recurrent
+    this.state=Array(10).fill(0)
     this.sampled=sampled
     this.sum=[0,0,0,0]
     this.frames=[]
@@ -33,7 +35,25 @@ class Twin {
     if(!Number.isFinite(ratio)||ratio>1)return {ratio}
     const rates=b.slice()
     z.forEach((v,i)=>w[i].forEach((a,j)=>rates[j]+=a*Math.tanh(v/2)))
-    return {ratio,rates:rates.map(Math.exp)}
+    return {ratio,rates:rates.map(Math.exp),features:z.map(v=>Math.tanh(v/2))}
+  }
+  respond(result){
+    if(!result.rates){this.frames=[];this.state.fill(0);return result}
+    const {rw,rb,axes,center,limit}=this.model
+    if(this.recurrent){
+      const x=result.features.concat(this.state.map(v=>Math.tanh(v/2)))
+      result.rates=rb.map((v,j)=>Math.exp(x.reduce((a,b,i)=>a+b*rw[i][j],v)))
+    }
+    result.counts=this.sampled?result.rates.map(r=>this.poisson(r)):result.rates
+    if(this.recurrent){
+      this.state=this.state.map((v,j)=>.5*result.counts.reduce((a,b,i)=>a+(b-center[i])*axes[i][j],v))
+      const scale=Math.min(1,limit/Math.max(1e-12,Math.hypot(...this.state)))
+      this.state=this.state.map(v=>v*scale)
+    }
+    this.frames.push(result.counts)
+    if(this.frames.length>3)this.frames.shift()
+    if(this.frames.length===3)result.xy=this.decode(this.frames)
+    return result
   }
   decode(counts) {
     const {B,W,home}=this.model
@@ -56,12 +76,7 @@ class Twin {
     }
     this.previous=current
     if(!result)return
-    if(!result.rates){this.frames=[];return result}
-    result.counts=this.sampled?result.rates.map(r=>this.poisson(r)):result.rates
-    this.frames.push(result.counts)
-    if(this.frames.length>3)this.frames.shift()
-    if(this.frames.length===3)result.xy=this.decode(this.frames)
-    return result
+    return this.respond(result)
   }
 }
 if(typeof module!=='undefined')module.exports=Twin
