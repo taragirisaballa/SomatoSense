@@ -93,3 +93,7 @@ Keep the standalone educational prototype in simulation/twin.html. The browser u
 ## Closed-loop experiment
 
 Keep direct encoding and passive mechanics as defaults. Recurrence increased held-out hand error across all four blocks. Sampled feedback worsened simulated recovery even with bounded commands. Next compare raw decoding with causal filtering. Select settings on training trials only, measure onset delay and error on held-out recordings, and reserve fresh simulation directions and seeds for testing recovery and unwanted motion at rest. Trajectory-level correspondence to recordings remains open.
+
+## State estimation
+
+Keep raw decoding as the reference. Both position filters traded early correction for lower late jitter and underestimated uncertainty on held-out recordings. Next test a position–velocity model with explicit observation delay and correlated errors. Compare overlapping and disjoint spike windows at matched timestamps, check coverage separately for reaches and bumps, and require preserved early correction alongside lower recovery RMS on fresh simulations.

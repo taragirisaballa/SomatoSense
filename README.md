@@ -355,3 +355,35 @@ Mean per-run RMS distance from rest in mm, excluding warmup and pulse. Recovery 
 | Recurrent sampled | 6.13 | 3.14 | 3.05 |
 
 Even expected counts trade faster early return for larger residual offsets. With independent Poisson sampling the controller moves a resting arm and worsens average recovery. This tests one fixed gain and simulated observation process. Seeds repeat the same scenarios. The simulation uses the all-trial fit and cannot establish biological control or perception.
+
+## Simulation 04 · Does smoothing cost responsiveness?
+
+After exporting the twin model, run from the repository root.
+
+```sh
+work/env/bin/python experiments/estimation.py
+node simulation/recorded.js
+node simulation/recovery.js
+```
+
+Open simulation/twin.html, choose sampled spikes and decoded feedback, then repeat a pulse across estimators. Reset clears filter history. CSV includes raw and filtered displacement and nominal radius. The violet halo shows a model scale only. Its coverage on simulations is unknown.
+
+[Recorded results](outputs/estimation.csv) use 364 trials in four contiguous held-out blocks. Each trial starts fresh with six causal position estimates ending 39 to 239 ms after movement onset. The isotropic position random walk uses mean squared 40 ms position increments per coordinate for Q and inner block cross-fitted decoder MSE for R, both from training trials only. Raw and initial estimates use variance R. Adaptive filtering multiplies Q by squared innovation divided by twice the fixed predicted observation variance, clipped to 0.25–8. Missing observations reset both filters. No parameter search. Simulation scales use all trials.
+
+| Estimator | Bump RMSE mm | Reach RMSE mm | Overall mm | Nominal 90% disk coverage |
+|---|---:|---:|---:|---:|
+| Raw | 19.95 | 24.47 | 22.46 | 90.2% |
+| Fixed | 18.83 | 26.87 | 23.44 | 69.5% |
+| Adaptive | 19.04 | 27.41 | 23.85 | 65.2% |
+
+The Gaussian disk assumes independent isotropic errors. Adjacent estimates reuse two spike bins. The motion prior omits velocity. Both filters are overconfident. Raw coverage also varies by movement type.
+
+[Recovery runs](outputs/recovery.csv) repeat Simulation 03 timing and gains with the direct sampled encoder, seeds 100–109 and eight angles offset 22.5°. Passive mechanics run once per condition. For each pulse subtract the same-seed no-bump command and project onto the direction opposing the pulse. Record first crossing of 0.1 N through 200 ms, leaving misses blank. This offline comparison measures early controller response, not neural detection latency. Spike streams can diverge after the bump and unavailable estimates turn correction off.
+
+| Estimator | Recovery mm | Last 200 ms mm | Rest mm | Crossings / 240 | Mean ms among hits | Mean opposing N at 160 ms |
+|---|---:|---:|---:|---:|---:|---:|
+| Raw | 5.77 | 2.48 | 2.46 | 204 | 118 | 0.394 |
+| Fixed | 5.84 | 1.95 | 1.81 | 181 | 138 | 0.200 |
+| Adaptive | 5.81 | 1.96 | 1.86 | 173 | 144 | 0.198 |
+
+Passive recovery averaged 5.46 mm. Filtering reduced late motion but failed to improve full-window recovery. These are descriptive comparisons of simulated trajectories at one gain. Repeated seeds do not supply independent biological observations.
