@@ -1,10 +1,12 @@
 const fs=require('node:fs'),assert=require('node:assert/strict')
 const Twin=require('./twin'),Arm=require('./arm'),correct=require('./control')
 const Estimator=require('./estimate'),scales=require('./scales')
+const Motion=require('./motion'),velocity=require('./velocity')
+const motion=process.argv.includes('--motion')
 const model=JSON.parse(fs.readFileSync(__dirname+'/model.js','utf8').slice(12,-2))
 const home=Arm.pose(Arm.rest)
 function run(mode,seed,axis,n){
-  const twin=new Twin(model,true),filter=new Estimator(mode,scales)
+  const twin=new Twin(model,true),filter=motion?new Motion(mode,velocity):new Estimator(mode,scales)
   twin.seed=seed
   let state=Arm.rest,u=[0,0],loss=0,late=0,gaps=0
   const commands=[]
@@ -18,7 +20,7 @@ function run(mode,seed,axis,n){
     state=Arm.step(state,u.map((x,i)=>x+(t>=0&&t<100?n*axis[i]:0)))
     const r=twin.tick(p,home)
     if(!r)continue
-    const xy=filter.update(r.xy)
+    const xy=motion?filter.observe(r.xy,twin.frames):filter.update(r.xy)
     u=correct(mode==='passive'?null:xy)
     if(t>=0){
       commands.push(u)
@@ -30,11 +32,13 @@ function run(mode,seed,axis,n){
   return {commands,metrics:[Math.sqrt(loss/900),Math.sqrt(late/200),gaps]}
 }
 const rows=['mode,seed,degrees,N,recovery_mm,late_mm,gaps,first_0.1N_ms,net120_N,net160_N,net200_N']
-for(const mode of ['passive','raw','kalman','adaptive']){
-  for(let seed=100;seed<(mode==='passive'?101:110);seed++){
+const modes=motion?['passive','raw','pv','lead','delayed','compensated']:['passive','raw','kalman','adaptive']
+const start=motion?200:100
+for(const mode of modes){
+  for(let seed=start;seed<start+(mode==='passive'?1:10);seed++){
     const sham=run(mode,seed,[0,0],0)
     rows.push([mode,seed,'',0,...sham.metrics,'','','',''].join(','))
-    for(let deg=22.5;deg<360;deg+=45)for(const n of [1,3,5]){
+    for(let deg=motion?11.25:22.5;deg<360;deg+=45)for(const n of [1,3,5]){
       const a=deg*Math.PI/180,axis=[Math.cos(a),Math.sin(a)]
       const {commands,metrics}=run(mode,seed,axis,n)
       // Opposing force relative to a matched no-pulse run.
@@ -45,4 +49,4 @@ for(const mode of ['passive','raw','kalman','adaptive']){
     }
   }
 }
-fs.writeFileSync('outputs/recovery.csv',rows.join('\n')+'\n')
+fs.writeFileSync(motion?'outputs/motion_recovery.csv':'outputs/recovery.csv',rows.join('\n')+'\n')

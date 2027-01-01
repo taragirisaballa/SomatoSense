@@ -97,3 +97,7 @@ Keep direct encoding and passive mechanics as defaults. Recurrence increased hel
 ## State estimation
 
 Keep raw decoding as the reference. Both position filters traded early correction for lower late jitter and underestimated uncertainty on held-out recordings. Next test a position–velocity model with explicit observation delay and correlated errors. Compare overlapping and disjoint spike windows at matched timestamps, check coverage separately for reaches and bumps, and require preserved early correction alongside lower recovery RMS on fresh simulations.
+
+## Velocity and calibration
+
+Use position plus velocity for recorded reconstruction comparisons. Keep raw and passive defaults in the simulation. A one-bin lead hurt bump reconstruction even under imposed delay. Before changing feedback gains, compare velocity readout from recorded spikes, expected counts and sampled counts on identical held-out paths. Quantify directional bias, onset timing and drift at rest to separate encoder mismatch from sampling and controller effects.

@@ -387,3 +387,32 @@ The Gaussian disk assumes independent isotropic errors. Adjacent estimates reuse
 | Adaptive | 5.81 | 1.96 | 1.86 | 173 | 144 | 0.198 |
 
 Passive recovery averaged 5.46 mm. Filtering reduced late motion but failed to improve full-window recovery. These are descriptive comparisons of simulated trajectories at one gain. Repeated seeds do not supply independent biological observations.
+
+## Simulation 05 · Velocity and timing
+
+After generating model.js, run from the repository root.
+
+```sh
+work/env/bin/python experiments/estimation.py
+work/env/bin/python experiments/motion.py
+node simulation/calibrate.js
+node simulation/recovery.js --motion
+```
+
+[Recorded evaluation](outputs/motion.csv) uses the same four outer blocks. Ridge reads out position and the last 40 ms displacement from three spike bins. The first position initializes each trial. Subsequent estimates equally weight current position and previous filtered position advanced by decoded displacement. Smooth removes displacement at identical weights. Lead adds one further displacement to the output only. No neural transmission delay is inferred. Delayed and compensated pair the prior frame's estimate with the next frame's truth, leaving five matched frames per trial.
+
+Position plus velocity improved RMSE in all blocks (20.97 mm pooled versus raw 22.46 and smooth 22.71). Lead alone reached 22.77. With imposed delay, extrapolation improved reaches from 28.30 to 25.97 mm but worsened bumps from 21.35 to 22.50 mm.
+
+Inner held-out training predictions set the pooled 90th percentile of radial error, or error divided by nominal radius for Kalman filters. Noise scales use outer training data. Coverage is per frame. Correlated frames, repeated use of recording blocks and movement-specific differences limit generalization. Position plus velocity covered 95.1% of bump and 87.0% of reach frames. Browser reference radii and Kalman multipliers use pooled out-of-fold errors. They do not establish simulation coverage or change controller gains.
+
+[Simulation results](outputs/motion_recovery.csv) reuse Simulation 04 metrics with seeds 200–209 and angles starting at 11.25° in 45° steps. Delayed modes queue the estimate for one update, including missing values. The browser offers lead without artificial queueing.
+
+| Mode | Recovery mm | Rest mm | Responses by 200 ms / 240 | Mean ms among hits |
+|---|---:|---:|---:|---:|
+| Raw | 5.67 | 2.08 | 206 | 124 |
+| Position + velocity | 6.00 | 2.89 | 170 | 124 |
+| Lead | 6.12 | 3.08 | 194 | 116 |
+| Delayed | 5.97 | 2.37 | 168 | 154 |
+| Compensated | 6.24 | 3.66 | 179 | 147 |
+
+Passive recovery averaged 5.36 mm. The recorded accuracy gain did not yield better control. Faster responses among hits can coexist with more misses.

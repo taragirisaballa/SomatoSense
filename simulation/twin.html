@@ -18,8 +18,8 @@ output{white-space:pre;font:15px/1.8 monospace}p{color:#acc2cc;line-height:1.5}
 <canvas id="trace" width="640" height="115"></canvas></div>
 <aside>
 <select id="encoder" aria-label="Encoder"><option>Direct encoder</option><option value="recurrent">Recurrent encoder</option></select>
-<select id="estimator" aria-label="State estimator"><option value="raw">Raw decoder</option><option value="kalman">Kalman · fixed noise</option><option value="adaptive">Kalman · adaptive noise</option></select>
-<small>VIOLET HALO · MODEL UNCERTAINTY<br>Uncalibrated · may underestimate error</small>
+<select id="estimator" aria-label="State estimator"><option value="raw">Raw decoder</option><option value="pv">Position + velocity</option><option value="lead">Position + velocity · 40 ms lead</option><option value="kalman">Kalman · fixed noise</option><option value="adaptive">Kalman · adaptive noise</option></select>
+<small>VIOLET HALO · MODEL UNCERTAINTY<br>90% target on recordings · unverified in simulation</small>
 <select id="control" aria-label="Feedback"><option value="passive">Passive return</option><option value="decoded">Decoded hand feedback</option><option value="truth">True hand feedback</option></select>
 <select id="mode"><option value="mean">Expected counts · smooth</option><option value="sample">Sample spikes · seed 42</option></select>
 <div id="status" role="status"></div><canvas id="units" width="390" height="84"></canvas>
@@ -30,8 +30,8 @@ output{white-space:pre;font:15px/1.8 monospace}p{color:#acc2cc;line-height:1.5}
 <output id="info"></output>
 <button id="pause">Pause</button><button id="reset">Reset</button><button id="save">Export motion and estimates</button>
 </aside></main>
-<p>Horizontal two-link simulation · grid spacing 50 mm · 0° right, 90° up. A spring and damper at each joint return the arm to rest. All motion is simulated. The decoder estimates the hand only. Elbow geometry is illustrative. A distance check pauses estimates for unfamiliar motion. Matching a recorded window does not validate a simulated neural response. The model uses hand motion alone, without force inputs. Displayed error compares the two hands at the latest decoder frame.</p>
-<script src="model.js"></script><script src="twin.js"></script><script src="control.js"></script><script src="estimate.js"></script><script src="scales.js"></script><script src="arm.js"></script><script>
+<p>Horizontal two-link simulation · grid spacing 50 mm · 0° right, 90° up. A spring and damper at each joint return the arm to rest. All motion is simulated. The decoder estimates the hand only. Elbow geometry is illustrative. A distance check pauses estimates for unfamiliar motion. Matching a recorded window does not validate a simulated neural response. The model uses hand motion alone, without force inputs. Position + velocity blends the current decode with a velocity prediction. Lead projects another 40 ms ahead with no added delay. The halo uses a fixed recording error percentile for these modes and raw decoding. Kalman radii use rescaled covariance. Displayed error compares the two hands at the latest decoder frame.</p>
+<script src="model.js"></script><script src="twin.js"></script><script src="control.js"></script><script src="motion.js"></script><script src="velocity.js"></script><script src="estimate.js"></script><script src="scales.js"></script><script src="arm.js"></script><script>
 const $=id=>document.getElementById(id),c=$('scene'),g=c.getContext('2d')
 for(let a=0;a<360;a+=45)$('angle').add(new Option(a+'°',a))
 $('strength').oninput=()=>$('level').textContent=$('strength').value+' N'
@@ -39,7 +39,8 @@ let filter,twin,result,error,slow,stamp
 let command,s,t,force,pointer,rows,peak,paused,remaining,push,trail,prev=performance.now(),carry=0
 const home=Arm.pose(Arm.rest)
 function reset(){
- filter=new Estimator($('estimator').value,SCALES)
+ const method=$('estimator').value
+ filter=method in VELOCITY.radii?new Motion(method,VELOCITY):new Estimator(method,SCALES)
  command=[0,0];slow=false;stamp=null;result=null;error=null
  twin=typeof MODEL==='undefined'?null:new Twin(MODEL,$('mode').value==='sample',$('encoder').value==='recurrent')
  $('status').textContent=twin?'Collecting spike history…':'Generate model.js with experiments/twin.py'
@@ -70,7 +71,11 @@ function observe(p){
  const r=twin?.tick(p,home)
  if(!r)return
  r.raw=r.xy
- r.xy=filter.update(r.raw)
+ if(filter instanceof Motion)r.xy=filter.observe(r.raw,twin.frames)
+ else{
+  r.xy=filter.update(r.raw)
+  if(r.xy)filter.radius*=VELOCITY.factors[filter.mode]
+ }
  const mode=$('control').value
  command=correction(mode==='truth'?[1000*(p.x-home.x),1000*(p.y-home.y)]:mode==='decoded'?r.xy:null)
  result=r;stamp=t;error=null
@@ -93,7 +98,7 @@ function tick(){
  const applied=command
  observe(p)
  if(t%10===0){
-  rows.push([t,...s,p.x,p.y,p.vx,p.vy,...force,stamp,...(result?.xy||[null,null]),error,result?.ratio,...applied,...(result?.raw||[null,null]),filter.radius,filter.mode])
+  rows.push([t,...s,p.x,p.y,p.vx,p.vy,...force,stamp,...(result?.xy||[null,null]),error,result?.ratio,...applied,...(result?.raw||[null,null]),filter.radius,filter.mode,...(filter.v?.map(x=>25*x)||[null,null])])
   if(rows.length>1000)rows.shift()
   trail.push([p.x,p.y]);if(trail.length>100)trail.shift()
  }
@@ -102,7 +107,7 @@ function tick(){
  peak=Math.max(peak,1000*Math.hypot(q.x-home.x,q.y-home.y))
 }
 $('save').onclick=()=>{
- const blob=new Blob(['ms,shoulder_rad,elbow_rad,shoulder_rad_s,elbow_rad_s,x_m,y_m,vx_m_s,vy_m_s,fx_N,fy_N,estimate_sample_ms,estimate_dx_mm,estimate_dy_mm,error_mm,distance_ratio,control_x_N,control_y_N,raw_dx_mm,raw_dy_mm,nominal_radius_mm,estimator\n'+rows.map(r=>r.join(',')).join('\n')])
+ const blob=new Blob(['ms,shoulder_rad,elbow_rad,shoulder_rad_s,elbow_rad_s,x_m,y_m,vx_m_s,vy_m_s,fx_N,fy_N,estimate_sample_ms,estimate_dx_mm,estimate_dy_mm,error_mm,distance_ratio,control_x_N,control_y_N,raw_dx_mm,raw_dy_mm,reference_radius_mm,estimator,decoded_vx_mm_s,decoded_vy_mm_s\n'+rows.map(r=>r.join(',')).join('\n')])
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='simulated_arm.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
 function line(a,b,color,w,ctx=g){
